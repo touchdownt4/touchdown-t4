@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TOUCHDOWN T4</title><meta name="theme-color" content="#0a0a0c"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><style>
+*{box-sizing:border-box}body{margin:0;font:14px system-ui;background:#0a0a0c;color:#f5efe0}header{position:sticky;top:0;background:#111;padding:10px 12px;border-bottom:1px solid #d4af37;z-index:5}h1{font-size:18px;margin:0;color:#d4af37;letter-spacing:2px}.sub{font-size:12px;color:#bbb}nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}button,input,select{background:#1c1c20;color:#fff;border:1px solid #555;border-radius:8px;padding:7px 10px;font-size:13px}button.on{background:#d4af37;color:#000}main{max-width:1400px;margin:auto;padding:10px}.tools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tools input{flex:1;min-width:140px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}.card{background:#151518;border:1px solid #333;border-left:4px solid #d4af37;border-radius:10px;padding:10px;overflow-wrap:anywhere}.card b{font-size:16px}.gate{float:right;color:#d4af37;font-size:22px;font-weight:800}.muted{color:#aaa;font-size:12px}.red{color:#ff6b6b}.green{color:#7ee787}.orange{color:#ffb86b}.hide{display:none}#map{width:100%;height:55vh;background:#0d1520;border:1px solid #333;border-radius:10px}.wall .card{font-size:15px}.alert{background:#3a1414;border:1px solid #ff6b6b;padding:8px;border-radius:8px;margin:6px 0}@media(max-width:600px){.grid{grid-template-columns:1fr}h1{font-size:16px}}
+</style></head><body><header><h1>✈ TOUCHDOWN T4</h1><div class="sub">Changi Terminal 4 arrivals · <span id="sync">loading…</span></div>
+<nav><button data-v="board" class="on">Arrivals</button><button data-v="mapv">Live Air Traffic</button><button data-v="toc">TOC Wallboard 🔐</button><button data-v="settings">⚙ Settings</button></nav></header>
+<main>
+<section id="board"><div class="tools"><button id="today" class="on">Today</button><button id="tomorrow">Tomorrow</button><input id="q" placeholder="Search flight / airline / origin"><select id="st"><option value="">All status</option><option>Landed</option><option>Delayed</option><option>Cancelled</option><option>En Route</option><option>Scheduled</option></select></div><div id="alerts"></div><div id="list" class="grid"></div></section>
+<section id="mapv" class="hide"><p class="muted" id="mapinfo">Live positions attempted from OpenSky / adsb.lol (CORS/rate limits may block; never faked).</p><canvas id="map"></canvas><div id="planes"></div></section>
+<section id="toc" class="hide"><div id="lock"><h3>TOC Wallboard</h3><input id="pw" type="password" placeholder="Password" autocomplete="current-password"> <button id="unlock">Unlock</button><p class="muted">Auto-locks after 10 min idle.</p></div><div id="wall" class="hide wall"><div id="wallalerts"></div><div id="walllist" class="grid"></div></div></section>
+<section id="settings" class="hide"><h3>Settings</h3><label><input type="checkbox" id="sound"> Sound alerts</label><br><label><input type="checkbox" id="vib"> Vibrate</label><br><label><input type="checkbox" id="notif"> Browser notifications</label><br><label><input type="checkbox" id="mute"> Mute all</label><p class="muted">Saved-flight alerts only on Arrivals. TOC alerts all flights inside TOC only. Silent refresh every 10s; pull down to refresh. Install: browser menu → Add to Home screen.</p></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);let flights=[],day=0,saved=new Set(JSON.parse(localStorage.saved||'[]')),prev={},toc=false,lastAct=Date.now();
+const fmt=t=>t?new Date(t).toLocaleTimeString('en-SG',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Singapore'}):'—';
+const sgtDate=(off=0)=>new Date(Date.now()+off*864e5).toLocaleDateString('en-CA',{timeZone:'Asia/Singapore'});
+function cd(t){if(!t)return'';let s=Math.round((new Date(t)-Date.now())/1000);if(s<0)return 'landed/overdue '+Math.floor(-s/60)+'m';return 'lands in '+Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m '+s%60+'s'}
+function card(f,wall){let eta=f.est||f.sched,dep=new Date(new Date(eta)-15*60000),dsec=Math.round((dep-Date.now())/1000);
+return `<div class="card"><span class="gate">${f.gate||'—'}</span><b>${f.flight}</b> ${saved.has(f.id)?'★':'<button onclick="save(\''+f.id+'\')">☆ Save</button>'}<br>${f.origin||''} ${f.originCode||''} · ${f.airline||''} ${f.aircraft||''}<br>Sched ${fmt(f.sched)} · Est ${fmt(f.est)} · Actual ${fmt(f.actual)}<br><span class="${f.cancelled?'red':f.delay>900?'orange':'green'}">${f.cancelled?'Cancelled':f.diverted?'Diverted':f.status||'Scheduled'}${f.delay? ' · delay '+Math.round(f.delay/60)+'m':''}</span><br>${cd(eta)}<br><span class="${dsec<0?'red':'orange'}">Deploy by ${fmt(dep)} (${dsec<0?'OVERDUE '+Math.floor(-dsec/60)+'m':'in '+Math.floor(dsec/60)+'m'})</span>${f.codeshares?.length?'<div class="muted">'+f.codeshares.join(' ')+'</div>':''}</div>`}
+window.save=id=>{saved.has(id)?saved.delete(id):saved.add(id);localStorage.saved=JSON.stringify([...saved]);render()};
+function render(){let q=$('#q').value.toLowerCase(),st=$('#st').value,date=sgtDate(day);
+let a=flights.filter(f=>new Date(f.sched).toLocaleDateString('en-CA',{timeZone:'Asia/Singapore'})==date&&(!q||JSON.stringify(f).toLowerCase().includes(q))&&(!st||(f.status||'').includes(st)||(st=='Delayed'&&f.delay>900)));
+$('#list').innerHTML=a.map(f=>card(f)).join('')||'<p>No flights in data for this date.</p>';
+if(toc){let w=flights.filter(f=>new Date(f.est||f.sched)>Date.now()-3600e3).sort((x,y)=>new Date(x.est||x.sched)-new Date(y.est||y.sched));
+$('#walllist').innerHTML=w.map(f=>card(f,1)).join('')}}
+async function load(){try{let d=await(await fetch('data.json?t='+Date.now())).json();flights=d.flights;
+let age=Math.round((Date.now()-new Date(d.generatedAt))/60000);$('#sync').textContent='Data synced '+new Date(d.generatedAt).toLocaleString('en-SG',{timeZone:'Asia/Singapore'})+' SGT'+(age>20?' · STALE '+age+'m':'')+' · '+flights.length+' flights';
+checkAlerts();render()}catch(e){$('#sync').textContent='Data unavailable — retrying'}}
+function notify(t){if($('#mute').checked)return;if($('#vib').checked)navigator.vibrate?.(200);if($('#notif').checked&&Notification.permission=='granted')new Notification(t);if($('#sound').checked){try{new AudioContext().createOscillator().connect(new AudioContext().destination)}catch(e){}}}
+function checkAlerts(){let msgs=[];for(let f of flights){let p=prev[f.id];if(p&&(p.gate!=f.gate||p.est!=f.est||p.status!=f.status)){let m=`${f.flight}: ${p.gate||'—'}→${f.gate||'—'} gate, ETA ${fmt(p.est)}→${fmt(f.est)}, ${f.status}`;if(saved.has(f.id)){msgs.push(m);notify(m)}if(toc)$('#wallalerts').innerHTML='<div class="alert">'+m+'</div>'+$('#wallalerts').innerHTML}prev[f.id]=f}
+$('#alerts').innerHTML=msgs.map(m=>'<div class="alert">'+m+'</div>').join('')}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');['board','mapv','toc','settings'].forEach(v=>$('#'+v).classList.toggle('hide',v!=b.dataset.v));if(b.dataset.v=='mapv')planes()});
+$('#today').onclick=()=>{day=0;$('#today').classList.add('on');$('#tomorrow').classList.remove('on');render()};
+$('#tomorrow').onclick=()=>{day=1;$('#tomorrow').classList.add('on');$('#today').classList.remove('on');render()};
+$('#q').oninput=render;$('#st').onchange=render;
+const HASH='cd0f4b6efa4d2a2286dcaaf4e2fb79d46d8e4689118d68023e018d21c041e698';
+$('#unlock').onclick=async()=>{let h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('#pw').value)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+if(h==HASH){toc=true;$('#lock').classList.add('hide');$('#wall').classList.remove('hide');render()}else alert('Wrong password')};
+setInterval(()=>{if(toc&&Date.now()-lastAct>600000){toc=false;$('#lock').classList.remove('hide');$('#wall').classList.add('hide')}render()},1000);
+addEventListener('pointerdown',()=>lastAct=Date.now());
+setInterval(load,10000);load();
+let ty=0;addEventListener('touchstart',e=>ty=e.touches[0].clientY);addEventListener('touchend',e=>{if(scrollY==0&&e.changedTouches[0].clientY-ty>80)load()});
+async function planes(){let list=[];try{let d=await(await fetch('https://opensky-network.org/api/states/all?lamin=0.8&lomin=103&lamax=1.8&lomax=104.6')).json();list=(d.states||[]).map(s=>({cs:(s[1]||'').trim(),lon:s[5],lat:s[6],alt:s[7],sp:s[9],hd:s[10]}))}catch(e){}
+if(!list.length){try{let d=await(await fetch('https://api.adsb.lol/v2/lat/1.36/lon/103.99/dist/60')).json();list=(d.ac||[]).map(a=>({cs:a.flight,lon:a.lon,lat:a.lat,alt:a.alt_baro,sp:a.gs,hd:a.track}))}catch(e){}}
+$('#mapinfo').textContent=list.length?list.length+' live aircraft · '+new Date().toLocaleTimeString('en-SG')+' SGT':'Live position feed blocked/unavailable in browser (CORS/rate limit) — board data still shown, positions not faked.';
+let c=$('#map'),x=c.getContext('2d');c.width=c.clientWidth;c.height=c.clientHeight;x.fillStyle='#0d1520';x.fillRect(0,0,c.width,c.height);
+x.fillStyle='#d4af37';x.fillText('SIN/T4',c.width/2,c.height/2);
+for(let p of list){if(!p.lat)continue;let px=(p.lon-103)/1.6*c.width,py=c.height-(p.lat-0.8)/1*c.height;x.fillStyle='#7ee787';x.fillText('✈ '+(p.cs||''),px,py)}
+$('#planes').innerHTML=list.slice(0,50).map(p=>`<div class="card">${p.cs||'—'} · alt ${p.alt??'—'} · speed ${p.sp??'—'} · heading ${p.hd??'—'}</div>`).join('')}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
