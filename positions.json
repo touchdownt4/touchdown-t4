@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-28T07:38:36.752163+00:00",
+ "generatedAt": "2026-12-28T08:48:25.025161+00:00",
  "source": "Multi-source ADS-B matched to Terminal 4 arrivals",
  "sourcesOk": [
   "adsb.lol point",
@@ -11,65 +11,33 @@
   "airplanes.live: HTTP Error 403: Forbidden"
  ],
  "boardGeneratedAt": "2026-12-28T04:08:56.190Z",
- "boardAgeMin": 210,
+ "boardAgeMin": 279,
  "center": [
   1.3644,
   103.9915
  ],
  "radiusNm": 250,
- "enrouteTotal": 6,
- "count": 1,
- "positions": [
-  {
-   "flight": "HO1601",
-   "callsign": "DKH1601",
-   "gate": "G18",
-   "eta": "2026-12-28T07:17:00.000Z",
-   "sched": "2026-12-28T07:10:00.000Z",
-   "origin": "Shanghai",
-   "originCode": "PVG",
-   "status": "En Route / On Time",
-   "lat": 1.3421,
-   "lon": 103.9866,
-   "alt": null,
-   "speed": 0.5,
-   "heading": 202.5,
-   "seen": 159.8,
-   "hex": "782158",
-   "reg": null,
-   "source": "OpenSky"
-  }
- ],
+ "enrouteTotal": 3,
+ "count": 0,
+ "positions": [],
  "unmatched": [
-  {
-   "flight": "VJ917",
-   "eta": "2026-12-28T05:53:00.000Z",
-   "status": "En Route / On Time",
-   "reason": "ETA already passed (05:53Z) \u2014 likely landed; board snapshot 210m old, status not yet updated"
-  },
-  {
-   "flight": "GJ8797",
-   "eta": "2026-12-28T06:01:00.000Z",
-   "status": "En Route / On Time",
-   "reason": "ETA already passed (06:01Z) \u2014 likely landed; board snapshot 210m old, status not yet updated"
-  },
-  {
-   "flight": "VJ915",
-   "eta": "2026-12-28T06:42:00.000Z",
-   "status": "En Route / On Time",
-   "reason": "ETA already passed (06:42Z) \u2014 likely landed; board snapshot 210m old, status not yet updated"
-  },
   {
    "flight": "HU441",
    "eta": "2026-12-28T07:12:00.000Z",
    "status": "En Route / On Time",
-   "reason": "ETA already passed (07:12Z) \u2014 likely landed; board snapshot 210m old, status not yet updated"
+   "reason": "ETA already passed (07:12Z) \u2014 likely landed; board snapshot 279m old, status not yet updated"
+  },
+  {
+   "flight": "HO1601",
+   "eta": "2026-12-28T07:17:00.000Z",
+   "status": "En Route / On Time",
+   "reason": "ETA already passed (07:17Z) \u2014 likely landed; board snapshot 279m old, status not yet updated"
   },
   {
    "flight": "CX739",
    "eta": "2026-12-28T07:28:00.000Z",
    "status": "En Route / On Time",
-   "reason": "ETA already passed (07:28Z) \u2014 likely landed; board snapshot 210m old, status not yet updated"
+   "reason": "ETA already passed (07:28Z) \u2014 likely landed; board snapshot 279m old, status not yet updated"
   }
  ]
 }
