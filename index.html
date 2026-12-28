@@ -130,5 +130,5 @@ return `<div class="card" data-id="${f.id}" title="Show ${f.flight} on map" tabi
 if(selected)drawSelected(false);else if(matched.length)map.fitBounds([[1.3644,103.9915],...matched.map(x=>[x.p.lat,x.p.lon])],{padding:[35,35],maxZoom:9})}
 setInterval(()=>{for(let k in markers){let b=markers[k]._base;if(!b?.speed)continue;let dt=Math.min(600,(Date.now()-b.t)/1000),dist=b.speed*0.514444*dt,rad=(b.heading||0)*Math.PI/180;markers[k].setLatLng([b.lat+dist*Math.cos(rad)/111320,b.lon+dist*Math.sin(rad)/(111320*Math.cos(b.lat*Math.PI/180))])}},1000);
 $('#maprefresh').onclick=refreshPos;
-addEventListener('load',()=>setTimeout(()=>{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js')},400));
+if('serviceWorker'in navigator){let hadController=!!navigator.serviceWorker.controller,refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!refreshing){refreshing=true;location.reload()}});addEventListener('load',()=>setTimeout(()=>{navigator.serviceWorker.register('sw.js?v=5',{updateViaCache:'none'}).then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update()})}).catch(()=>{})},400))}
 </script></body></html>
