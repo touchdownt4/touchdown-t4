@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-28T04:45:25.119126+00:00",
+ "generatedAt": "2026-12-28T05:11:06.161010+00:00",
  "source": "Multi-source ADS-B matched to Terminal 4 arrivals",
  "sourcesOk": [
   "adsb.lol point",
@@ -11,7 +11,7 @@
   "airplanes.live: HTTP Error 403: Forbidden"
  ],
  "boardGeneratedAt": "2026-12-28T04:08:56.190Z",
- "boardAgeMin": 36,
+ "boardAgeMin": 62,
  "center": [
   1.3644,
   103.9915
@@ -29,15 +29,15 @@
    "origin": "Hong Kong",
    "originCode": "HKG",
    "status": "En Route / On Time",
-   "lat": 1.07135,
-   "lon": 104.149506,
-   "alt": 6100,
-   "speed": 251.2,
-   "heading": 246.29,
-   "seen": 0.271,
+   "lat": 1.342,
+   "lon": 103.9866,
+   "alt": null,
+   "speed": null,
+   "heading": 205.31,
+   "seen": 27.2,
    "hex": "780aad",
-   "reg": "B-LRJ",
-   "source": "adsb.lol"
+   "reg": null,
+   "source": "OpenSky"
   },
   {
    "flight": "VJ811",
@@ -48,12 +48,12 @@
    "origin": "Ho Chi Minh City",
    "originCode": "SGN",
    "status": "En Route / On Time",
-   "lat": 2.161194,
-   "lon": 103.755162,
-   "alt": 25000,
-   "speed": 396.0,
-   "heading": 225.61,
-   "seen": 0.397,
+   "lat": 1.221531,
+   "lon": 103.939709,
+   "alt": 2175,
+   "speed": 147.9,
+   "heading": 23.1,
+   "seen": 0.049,
    "hex": "888142",
    "reg": "VN-A645",
    "source": "adsb.lol"
@@ -67,12 +67,12 @@
    "origin": "Phu Quoc",
    "originCode": "PQC",
    "status": "En Route / On Time",
-   "lat": 2.423928,
-   "lon": 104.06501,
-   "alt": 27000,
-   "speed": 405.4,
-   "heading": 227.1,
-   "seen": 3.343,
+   "lat": 0.866959,
+   "lon": 103.683053,
+   "alt": 8950,
+   "speed": 262.3,
+   "heading": 65.68,
+   "seen": 0.234,
    "hex": "88821d",
    "reg": "VN-A285",
    "source": "adsb.lol"
@@ -86,15 +86,15 @@
    "origin": "Penang",
    "originCode": "PEN",
    "status": "En Route / On Time",
-   "lat": 1.479011,
-   "lon": 102.963441,
-   "alt": 25250,
-   "speed": 434.9,
-   "heading": 134.91,
-   "seen": 0.132,
+   "lat": 1.3454,
+   "lon": 103.9839,
+   "alt": null,
+   "speed": 16.0,
+   "heading": 112.5,
+   "seen": 6.2,
    "hex": "750457",
-   "reg": "9M-AGM",
-   "source": "adsb.lol"
+   "reg": null,
+   "source": "OpenSky"
   }
  ],
  "unmatched": [
@@ -102,7 +102,7 @@
    "flight": "8B557",
    "eta": "2026-12-28T04:30:00.000Z",
    "status": "En Route / On Time",
-   "reason": "ETA already passed (04:30Z) \u2014 likely landed; board snapshot 36m old, status not yet updated"
+   "reason": "ETA already passed (04:30Z) \u2014 likely landed; board snapshot 62m old, status not yet updated"
   },
   {
    "flight": "VJ917",
