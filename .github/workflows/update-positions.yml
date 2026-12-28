@@ -7,9 +7,10 @@ concurrency: {group: update-positions, cancel-in-progress: true}
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
-      - name: Match live aircraft to T4 arrivals
+      - name: Match live aircraft to T4 arrivals (multi-source ADS-B)
         run: python3 scripts/update_positions.py
       - name: Commit positions
         run: |
