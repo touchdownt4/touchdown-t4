@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-28T06:10:02.012697+00:00",
+ "generatedAt": "2026-12-28T07:38:36.752163+00:00",
  "source": "Multi-source ADS-B matched to Terminal 4 arrivals",
  "sourcesOk": [
   "adsb.lol point",
@@ -11,121 +11,65 @@
   "airplanes.live: HTTP Error 403: Forbidden"
  ],
  "boardGeneratedAt": "2026-12-28T04:08:56.190Z",
- "boardAgeMin": 121,
+ "boardAgeMin": 210,
  "center": [
   1.3644,
   103.9915
  ],
  "radiusNm": 250,
- "enrouteTotal": 11,
- "count": 3,
+ "enrouteTotal": 6,
+ "count": 1,
  "positions": [
   {
-   "flight": "VJ917",
-   "callsign": "VJC917",
-   "gate": "G9",
-   "eta": "2026-12-28T05:53:00.000Z",
-   "sched": "2026-12-28T04:40:00.000Z",
-   "origin": "Nha Trang",
-   "originCode": "CXR",
+   "flight": "HO1601",
+   "callsign": "DKH1601",
+   "gate": "G18",
+   "eta": "2026-12-28T07:17:00.000Z",
+   "sched": "2026-12-28T07:10:00.000Z",
+   "origin": "Shanghai",
+   "originCode": "PVG",
    "status": "En Route / On Time",
-   "lat": 1.190552,
-   "lon": 103.926614,
-   "alt": 2650,
-   "speed": 143.0,
-   "heading": 22.62,
-   "seen": 0.046,
-   "hex": "888141",
-   "reg": "VN-A644",
-   "source": "adsb.lol"
-  },
-  {
-   "flight": "GJ8797",
-   "callsign": "CDC8797",
-   "gate": "G4",
-   "eta": "2026-12-28T06:01:00.000Z",
-   "sched": "2026-12-28T06:25:00.000Z",
-   "origin": "Wenzhou",
-   "originCode": "WNZ",
-   "status": "En Route / On Time",
-   "lat": 1.3463,
-   "lon": 103.9816,
+   "lat": 1.3421,
+   "lon": 103.9866,
    "alt": null,
-   "speed": 14.0,
-   "heading": 112.5,
-   "seen": 9.0,
-   "hex": "782127",
+   "speed": 0.5,
+   "heading": 202.5,
+   "seen": 159.8,
+   "hex": "782158",
    "reg": null,
    "source": "OpenSky"
-  },
-  {
-   "flight": "VJ915",
-   "callsign": "VJC915",
-   "gate": "G15",
-   "eta": "2026-12-28T06:42:00.000Z",
-   "sched": "2026-12-28T05:55:00.000Z",
-   "origin": "Hanoi",
-   "originCode": "HAN",
-   "status": "En Route / On Time",
-   "lat": 2.703781,
-   "lon": 104.316117,
-   "alt": 25825,
-   "speed": 363.7,
-   "heading": 227.01,
-   "seen": 56.892,
-   "hex": "888095",
-   "reg": "VN-A666",
-   "source": "adsb.lol"
   }
  ],
  "unmatched": [
   {
-   "flight": "8B557",
-   "eta": "2026-12-28T04:30:00.000Z",
+   "flight": "VJ917",
+   "eta": "2026-12-28T05:53:00.000Z",
    "status": "En Route / On Time",
-   "reason": "ETA already passed (04:30Z) \u2014 likely landed; board snapshot 121m old, status not yet updated"
+   "reason": "ETA already passed (05:53Z) \u2014 likely landed; board snapshot 210m old, status not yet updated"
   },
   {
-   "flight": "CX759",
-   "eta": "2026-12-28T04:57:00.000Z",
+   "flight": "GJ8797",
+   "eta": "2026-12-28T06:01:00.000Z",
    "status": "En Route / On Time",
-   "reason": "ETA already passed (04:57Z) \u2014 likely landed; board snapshot 121m old, status not yet updated"
+   "reason": "ETA already passed (06:01Z) \u2014 likely landed; board snapshot 210m old, status not yet updated"
   },
   {
-   "flight": "VJ811",
-   "eta": "2026-12-28T05:13:00.000Z",
+   "flight": "VJ915",
+   "eta": "2026-12-28T06:42:00.000Z",
    "status": "En Route / On Time",
-   "reason": "ETA already passed (05:13Z) \u2014 likely landed; board snapshot 121m old, status not yet updated"
-  },
-  {
-   "flight": "9G729",
-   "eta": "2026-12-28T05:19:00.000Z",
-   "status": "En Route / On Time",
-   "reason": "ETA already passed (05:19Z) \u2014 likely landed; board snapshot 121m old, status not yet updated"
-  },
-  {
-   "flight": "AK1723",
-   "eta": "2026-12-28T05:20:00.000Z",
-   "status": "En Route / On Time",
-   "reason": "ETA already passed (05:20Z) \u2014 likely landed; board snapshot 121m old, status not yet updated"
+   "reason": "ETA already passed (06:42Z) \u2014 likely landed; board snapshot 210m old, status not yet updated"
   },
   {
    "flight": "HU441",
    "eta": "2026-12-28T07:12:00.000Z",
    "status": "En Route / On Time",
-   "reason": "No ADS-B fix in any source \u2014 outside free receiver coverage / callsign not broadcast yet"
-  },
-  {
-   "flight": "HO1601",
-   "eta": "2026-12-28T07:17:00.000Z",
-   "status": "En Route / On Time",
-   "reason": "No ADS-B fix in any source \u2014 outside free receiver coverage / callsign not broadcast yet"
+   "reason": "ETA already passed (07:12Z) \u2014 likely landed; board snapshot 210m old, status not yet updated"
   },
   {
    "flight": "CX739",
    "eta": "2026-12-28T07:28:00.000Z",
    "status": "En Route / On Time",
-   "reason": "No ADS-B fix in any source \u2014 outside free receiver coverage / callsign not broadcast yet"
+   "reason": "ETA already passed (07:28Z) \u2014 likely landed; board snapshot 210m old, status not yet updated"
   }
  ]
 }
