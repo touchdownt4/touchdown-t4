@@ -95,7 +95,7 @@ async function refreshPos(){if(posBusy)return;posBusy=true;lastPosFetch=Date.now
 try{
 let {list,mapCs}=enrouteCallsigns();
 let [live,backup]=await Promise.allSettled([
- list.length?fetchJson(POS_API+'?callsigns='+encodeURIComponent(list.join(','))):Promise.resolve(null),
+ list.length?fetchJson(POS_API+'?callsigns='+encodeURIComponent(list.join(',')),15000):Promise.resolve(null),
  fetchJson('positions.json?t='+Date.now())]);
 let byFlight={};
 let addPos=(f,p,genAt,src)=>{if(!f||!isFinite(p.lat)||!isFinite(p.lon)||Math.abs(p.lat)>90||Math.abs(p.lon)>180)return;
