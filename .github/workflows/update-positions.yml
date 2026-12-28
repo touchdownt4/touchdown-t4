@@ -1,0 +1,17 @@
+name: Update T4 positions
+on:
+  schedule: [{cron: '*/5 * * * *'}]
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: update-positions, cancel-in-progress: true}
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Match live aircraft to T4 arrivals
+        run: python3 scripts/update_positions.py
+      - name: Commit positions
+        run: |
+          git config user.name touchdown-t4-bot; git config user.email bot@users.noreply.github.com
+          git add positions.json; git diff --cached --quiet || git commit -m "Update T4 positions"; git push
