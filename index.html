@@ -350,7 +350,7 @@ if(base.status&&f.status&&base.status!=f.status){let key=f.id+'|status|'+base.st
 if(!alerted[key]){alerted[key]=now;parts.push(f.status)}lastN[f.id]={...base,status:f.status};base=lastN[f.id]}
 if(parts.length){let m=f.flight+': '+parts.join(', ');markChanged(f,m);if(!stale)emit(f,m,false)}
 if(stale)lastN[f.id]={gate:f.gate,est:f.est,status:f.status}}
-for(let f of flights){let eta=new Date(f.est||f.sched).getTime(),mins=(eta-now)/60000;
+if(!stale)for(let f of flights){let eta=new Date(f.est||f.sched).getTime(),mins=(eta-now)/60000;
 if(!f.cancelled&&!f.diverted&&/en route/i.test(f.status||'')&&mins>0&&mins<=30){let day=(f.sched||'').slice(0,10);
 if(mins>15&&!alerted[f.id+'|deploy|'+day]){alerted[f.id+'|deploy|'+day]=now;emit(f,`${f.flight}: deploy by ${fmt(new Date(eta-900000))} approaching — gate ${f.gate||'—'}, ETA ${fmt(f.est||f.sched)}`,true)}
 if(mins<=15&&!alerted[f.id+'|soon|'+day]){alerted[f.id+'|soon|'+day]=now;emit(f,`${f.flight}: landing soon — gate ${f.gate||'—'}, ETA ${fmt(f.est||f.sched)}`,false)}}}
