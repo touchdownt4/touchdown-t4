@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T15:50:41.677097+00:00",
+ "generatedAt": "2026-12-29T16:34:41.540000+00:00",
  "source": "Multi-source ADS-B matched to Terminal 4 arrivals",
  "sourcesOk": [
   "adsb.lol point",
@@ -11,27 +11,21 @@
   "airplanes.live: HTTP Error 403: Forbidden"
  ],
  "boardGeneratedAt": "2026-12-29T11:23:44.941727Z",
- "boardAgeMin": 267,
+ "boardAgeMin": 311,
  "center": [
   1.3644,
   103.9915
  ],
  "radiusNm": 250,
- "enrouteTotal": 2,
+ "enrouteTotal": 1,
  "count": 0,
  "positions": [],
  "unmatched": [
   {
-   "flight": "7C2623",
-   "eta": "2026-12-29T15:40:00Z",
-   "status": "En Route / On Time",
-   "reason": "ETA already passed (15:40Z) \u2014 likely landed; board snapshot 267m old, status not yet updated"
-  },
-  {
    "flight": "KE645",
    "eta": "2026-12-29T15:58:00Z",
    "status": "En Route / On Time",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 1 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "reason": "ETA already passed (15:58Z) \u2014 likely landed; board snapshot 311m old, status not yet updated"
   }
  ]
 }
