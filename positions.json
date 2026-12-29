@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T02:21:04.731841+00:00",
+ "generatedAt": "2026-12-29T02:28:05.639114+00:00",
  "source": "Multi-source ADS-B matched to Terminal 4 arrivals",
  "sourcesOk": [
   "adsb.lol point",
@@ -9,57 +9,24 @@
  ],
  "sourcesFailed": [
   "airplanes.live: HTTP Error 403: Forbidden",
+  "adsb.fi AAL8898: HTTP Error 429: Too Many Requests",
+  "adsb.fi CES3981: HTTP Error 429: Too Many Requests",
+  "adsb.fi CHH747: HTTP Error 429: Too Many Requests",
   "adsb.fi DKH1601: HTTP Error 429: Too Many Requests",
-  "adsb.fi GFA4079: HTTP Error 429: Too Many Requests"
+  "adsb.fi GFA4079: HTTP Error 429: Too Many Requests",
+  "adsb.fi MGL5661: HTTP Error 429: Too Many Requests",
+  "adsb.fi QTR3487: HTTP Error 429: Too Many Requests"
  ],
- "boardGeneratedAt": "2026-12-29T02:20:32.586255Z",
+ "boardGeneratedAt": "2026-12-29T02:27:30.945032Z",
  "boardAgeMin": 0,
  "center": [
   1.3644,
   103.9915
  ],
  "radiusNm": 250,
- "enrouteTotal": 14,
- "count": 4,
+ "enrouteTotal": 13,
+ "count": 3,
  "positions": [
-  {
-   "flight": "IP988",
-   "callsign": "PAS988",
-   "gate": "G10",
-   "eta": "2026-12-29T02:33:00Z",
-   "sched": "2026-12-29T02:45:00Z",
-   "origin": "Jakarta",
-   "originCode": "CGK",
-   "status": "En Route / On Time",
-   "lat": 1.287868,
-   "lon": 103.951595,
-   "alt": 1250,
-   "speed": 138.4,
-   "heading": 23.42,
-   "seen": 0.17,
-   "hex": "8a0a89",
-   "reg": "PK-PWP",
-   "source": "adsb.lol"
-  },
-  {
-   "flight": "FD359",
-   "callsign": "AIQ359",
-   "gate": "G9",
-   "eta": "2026-12-29T02:35:00Z",
-   "sched": "2026-12-29T02:30:00Z",
-   "origin": "Bangkok",
-   "originCode": "DMK",
-   "status": "En Route / On Time",
-   "lat": 1.145278,
-   "lon": 103.99483,
-   "alt": 4100,
-   "speed": 249.8,
-   "heading": 252.29,
-   "seen": 0.298,
-   "hex": "880856",
-   "reg": "HS-BBV",
-   "source": "adsb.lol"
-  },
   {
    "flight": "AK1721",
    "callsign": "AXM1721",
@@ -69,13 +36,32 @@
    "origin": "Penang",
    "originCode": "PEN",
    "status": "En Route / On Time",
-   "lat": 4.5218,
-   "lon": 100.8693,
-   "alt": 23850,
-   "speed": 401.6,
-   "heading": 154.33,
-   "seen": 2.8,
+   "lat": 4.1223,
+   "lon": 101.0609,
+   "alt": 28025,
+   "speed": 436.5,
+   "heading": 154.49,
+   "seen": 192.1,
    "hex": "7502b7",
+   "reg": null,
+   "source": "OpenSky"
+  },
+  {
+   "flight": "ID7157",
+   "callsign": "BTK7157",
+   "gate": "G13",
+   "eta": "2026-12-29T03:51:00Z",
+   "sched": "2026-12-29T03:45:00Z",
+   "origin": "Jakarta",
+   "originCode": "CGK",
+   "status": "En Route / On Time",
+   "lat": -5.7677,
+   "lon": 106.2891,
+   "alt": 12800,
+   "speed": 372.9,
+   "heading": 327.93,
+   "seen": 11.1,
+   "hex": "8a09a4",
    "reg": null,
    "source": "OpenSky"
   },
@@ -88,15 +74,15 @@
    "origin": "Clark (Angeles)",
    "originCode": "CRK",
    "status": "En Route / On Time",
-   "lat": 7.5794,
-   "lon": 114.0054,
+   "lat": 7.024872,
+   "lon": 113.259951,
    "alt": 35000,
-   "speed": 478.2,
-   "heading": 233.42,
-   "seen": 2.8,
+   "speed": 473.0,
+   "heading": 233.25,
+   "seen": 12.931,
    "hex": "758828",
-   "reg": null,
-   "source": "OpenSky"
+   "reg": "RP-C4167",
+   "source": "adsb.fi callsign"
   }
  ],
  "unmatched": [
@@ -114,7 +100,7 @@
   },
   {
    "flight": "SL100",
-   "eta": "2026-12-29T03:20:00Z",
+   "eta": "2026-12-29T03:25:40Z",
    "status": "En Route / On Time",
    "reason": "No ADS-B fix in any source \u2014 outside free receiver coverage / callsign not broadcast yet"
   },
@@ -156,8 +142,8 @@
   },
   {
    "flight": "OM1723",
-   "eta": "2026-12-29T08:55:00Z",
-   "status": "En Route / On Time",
+   "eta": "2026-12-29T09:27:00Z",
+   "status": "En Route / Delayed",
    "reason": "No ADS-B fix in any source \u2014 outside free receiver coverage / callsign not broadcast yet"
   }
  ]
