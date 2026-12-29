@@ -74,8 +74,14 @@ def main():
     scheduled, sch_ok = fetch("scheduled-arrivals",
                               now - datetime.timedelta(hours=2), tomorrow_end, 85)
     by_id = {}
+    # FlightAware sometimes leaves terminal blank for T4-only operators
+    # (e.g. AK707, ID7157, VJ889, 8B141 on 2026-12-29) — include those,
+    # never flights explicitly assigned another terminal.
+    T4_OPERATORS = {"AK","OD","ID","8B","VJ","5J","CX","HU","SL","FD","HO",
+                    "9C","GJ","NX","KR","KE","QZ","8G","DV","MY","9G","IP","OM"}
     for r in scheduled + arrivals:  # arrivals record wins on dedupe
-        if r.get("terminal_destination") != "4":
+        term = r.get("terminal_destination")
+        if term != "4" and not (not term and (r.get("operator_iata") or "") in T4_OPERATORS):
             continue
         key = r.get("fa_flight_id") or f"{r.get('ident_iata')}_{r.get('scheduled_in')}"
         by_id[key] = r
@@ -104,6 +110,40 @@ def main():
             aircraft=r.get("aircraft_type"), runway=r.get("actual_runway_on"), cancelled=cancelled,
             diverted=bool(r.get("diverted")), delay=r.get("arrival_delay"),
             codeshares=r.get("codeshares_iata") or []))
+
+    # Supplement from TOC source sheet (CEO Fazil 2026-12-29): flights
+    # FlightAware misses entirely (e.g. cancelled ID7147, MY385) are added
+    # from the TOC sheet tabs with STA/From/Gate/Remarks, clearly sourced.
+    SRC_SHEET = "1dBjcBIaKiRZ7HWKpKXNZnK_-EmykhV5_e8rD2Za5HNg"
+    have = {(sgt_date(f["sched"]), f["flight"]) for f in flights}
+    for day in sorted(days):
+        dobj = datetime.date.fromisoformat(day)
+        tab = dobj.strftime("%dth %b")
+        try:
+            out = subprocess.run(["/opt/hatch/bin/hatch_gws_cli", "sheets",
+                "spreadsheets", "values", "get", "--params",
+                json.dumps({"spreadsheetId": SRC_SHEET, "range": f"'{tab}'!A4:J120"})],
+                capture_output=True, text=True, timeout=60)
+            rows = json.loads(out.stdout).get("values", [])
+        except Exception as e:
+            print("source sheet supplement unavailable:", e); continue
+        for r in rows:
+            if len(r) < 5 or not r[4] or r[4].isdigit() or r[4] in ("Time", "TOTAL"):
+                continue
+            flight, sta = r[4].strip(), (r[3] or "").strip()
+            if (day, flight) in have or len(sta) != 4 or not sta.isdigit():
+                continue
+            sched = datetime.datetime.combine(dobj, datetime.time(int(sta[:2]), int(sta[2:])), SGT)
+            remark = r[9] if len(r) > 9 else ""
+            flights.append(dict(
+                id=f"tocsheet-{day}-{flight}", flight=flight, callsign=None,
+                airline=flight[:2], origin=CITY.get(r[7]) or r[7], originCode=r[7] or None,
+                sched=z(sched), est=z(sched), actual=None, landedAt=None, departedAt=None,
+                status=remark or "Scheduled (TOC sheet)", gate=(r[8] or None) if len(r) > 8 else None,
+                aircraft=None, runway=None, cancelled="cancel" in remark.lower(),
+                diverted=False, delay=0, codeshares=[], source="TOC sheet"))
+            have.add((day, flight))
+            print("supplemented from TOC sheet:", day, flight, sta, remark)
     flights.sort(key=lambda f: f["sched"] or "")
     # Real FlightAware positions for en-route flights (nearest ETA first,
     # cap 15, spaced calls; stop on 429). Free ADS-B has no receiver

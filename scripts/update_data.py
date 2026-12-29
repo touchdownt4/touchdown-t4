@@ -45,7 +45,8 @@ for kind, start, end in windows:
         req = urllib.request.Request(url, headers={"x-apikey": key})
         d = json.load(urllib.request.urlopen(req, timeout=30))
         for f in d.get(kind, []):
-            if f.get("terminal_destination") == "4":
+            _t = f.get("terminal_destination")
+            if _t == "4" or (not _t and (f.get("operator_iata") or "") in {"AK","OD","ID","8B","VJ","5J","CX","HU","SL","FD","HO","9C","GJ","NX","KR","KE","QZ","8G","DV","MY","9G","IP","OM"}):
                 flights[f["fa_flight_id"]] = f
         nxt = (d.get("links") or {}).get("next")
         url = nxt if (nxt or "").startswith("http") else \
