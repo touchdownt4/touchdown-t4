@@ -403,10 +403,10 @@ return `<div class="card" data-id="${f.id}" title="Show ${f.flight} on map" tabi
 summary();if(selected)drawSelected(false);else if(map&&matched.length&&!mapTouched&&!mapFitted){map.fitBounds([[1.3644,103.9915],...matched.map(x=>[x.p.lat,x.p.lon])],{padding:[35,35],maxZoom:9});mapFitted=true}}
 setInterval(()=>{for(let k in markers){let b=markers[k]._base;if(!b)continue;let age=(Date.now()-b.t)/1000;if(age>900){if(map)map.removeLayer(markers[k]);delete markers[k];continue}if(!b.speed||b.speed<60)continue;let cap=(distKm(b)<100||b.descending)?30:120,dt=Math.min(cap,age),dist=b.speed*0.514444*dt,rad=(b.heading||0)*Math.PI/180;markers[k].setLatLng([b.lat+dist*Math.cos(rad)/111320,b.lon+dist*Math.sin(rad)/(111320*Math.cos(b.lat*Math.PI/180))])}},1000);
 $('#maprefresh').onclick=refreshPos;
-if('serviceWorker'in navigator){let hadController=!!navigator.serviceWorker.controller,refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!refreshing){refreshing=true;location.reload()}});addEventListener('load',()=>setTimeout(()=>{navigator.serviceWorker.register('sw.js?v=20',{updateViaCache:'none'}).then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update()})}).catch(()=>{})},400))}
+if('serviceWorker'in navigator){let hadController=!!navigator.serviceWorker.controller,refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!refreshing){refreshing=true;location.reload()}});addEventListener('load',()=>setTimeout(()=>{navigator.serviceWorker.register('sw.js?v=21',{updateViaCache:'none'}).then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update()})}).catch(()=>{})},400))}
 schedulePosPoll();
 
-// Hide/unhide every section (CEO Fazil): accessible toggles, persisted.
+// Hide/unhide every section: accessible toggles, persisted.
 (function(){let hidden={};try{hidden=JSON.parse(localStorage.t4_hidden||'{}')}catch(e){}
 if(hidden.walllist===undefined)hidden.walllist=true;
 let panels=document.querySelectorAll('#wall .opsgrid .opspanel');
