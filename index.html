@@ -188,7 +188,7 @@ if(!recentChanges.some(c=>c.text==m)){recentChanges.unshift({t:now,text:m});rece
 if(newVersion)for(let f of flights){let base=lastN[f.id]||(prev[f.id]?{gate:prev[f.id].gate,est:prev[f.id].est,status:prev[f.id].status}:null);
 if(!base){lastN[f.id]={gate:f.gate,est:f.est,status:f.status};continue}
 let eta=new Date(f.est||f.sched).getTime(),parts=[];
-if(base.est&&f.est){let move=Math.abs(new Date(f.est)-new Date(base.est)),thr=(eta-now<3600e3?5:15)*60000;
+if(base.est&&f.est){let move=Math.abs(new Date(f.est)-new Date(base.est)),thr=5*60000;
 if(move>=thr){let key=f.id+'|eta|'+base.est+'|'+f.est;
 if(!alerted[key]){alerted[key]=now;parts.push('ETA '+fmt(base.est)+'→'+fmt(f.est))}lastN[f.id]={...base,est:f.est};base=lastN[f.id]}}
 if((base.gate||null)!==(f.gate||null)){
@@ -207,7 +207,7 @@ if(!f.cancelled&&!f.diverted&&/en route/i.test(f.status||'')&&mins>0&&mins<=30){
 if(mins>15&&!alerted[f.id+'|deploy|'+day]){alerted[f.id+'|deploy|'+day]=now;emit(f,`${f.flight}: deploy by ${fmt(new Date(eta-900000))} approaching — gate ${f.gate||'—'}, ETA ${fmt(f.est||f.sched)}`,true)}
 if(mins<=15&&!alerted[f.id+'|soon|'+day]){alerted[f.id+'|soon|'+day]=now;emit(f,`${f.flight}: landing soon — gate ${f.gate||'—'}, ETA ${fmt(f.est||f.sched)}`,false)}}}
 if(gapDigest&&queue.length>1){let digest='TOUCHDOWN T4: '+queue.length+' flight updates while you were away — '+queue.slice(0,3).join(' · ')+(queue.length>3?' · +'+(queue.length-3)+' more':'');
-notify(digest);if(toc)wall.unshift(digest);msgs.unshift(digest)}
+notify(digest);if(toc)wall.unshift(digest);else msgs.unshift(digest)}
 else for(let m of queue)notify(m);
 localStorage.t4_alerted=JSON.stringify(alerted);localStorage.t4_lastNotified=JSON.stringify(lastN);
 localStorage.t4_gateNull=JSON.stringify(gateNull);localStorage.t4_lastAlertCheck=String(now);
