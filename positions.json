@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T11:19:32.024451+00:00",
+ "generatedAt": "2026-12-29T11:24:23.582751+00:00",
  "source": "Multi-source ADS-B matched to Terminal 4 arrivals",
  "sourcesOk": [
   "adsb.lol point",
@@ -8,9 +8,10 @@
  ],
  "sourcesFailed": [
   "OpenSky: Remote end closed connection without response",
-  "airplanes.live: HTTP Error 403: Forbidden"
+  "airplanes.live: HTTP Error 403: Forbidden",
+  "adsb.fi TNU141: HTTP Error 429: Too Many Requests"
  ],
- "boardGeneratedAt": "2026-12-29T11:18:48.536676Z",
+ "boardGeneratedAt": "2026-12-29T11:23:44.941727Z",
  "boardAgeMin": 0,
  "center": [
   1.3644,
@@ -29,12 +30,12 @@
    "origin": "Kuala Lumpur",
    "originCode": "KUL",
    "status": "En Route / On Time",
-   "lat": 1.66266,
-   "lon": 103.030495,
-   "alt": 22700,
-   "speed": 422.3,
-   "heading": 117.96,
-   "seen": 3.152,
+   "lat": 1.241318,
+   "lon": 103.238525,
+   "alt": 17900,
+   "speed": 297.9,
+   "heading": 164.42,
+   "seen": 0.296,
    "hex": "750517",
    "reg": "9M-DAG",
    "source": "adsb.lol"
@@ -48,12 +49,12 @@
    "origin": "Seoul (Incheon)",
    "originCode": "ICN",
    "status": "En Route / On Time",
-   "lat": 2.759058,
-   "lon": 104.374853,
-   "alt": 22600,
-   "speed": 399.1,
-   "heading": 227.03,
-   "seen": 40.671,
+   "lat": 2.350204,
+   "lon": 104.105049,
+   "alt": 15900,
+   "speed": 330.0,
+   "heading": 179.65,
+   "seen": 22.142,
    "hex": "71c209",
    "reg": "HL8209",
    "source": "adsb.lol"
@@ -67,34 +68,34 @@
    "origin": "Da Nang",
    "originCode": "DAD",
    "status": "En Route / Delayed",
-   "lat": 3.545186,
-   "lon": 104.66528,
-   "alt": 32450,
-   "speed": 438.1,
-   "heading": 179.08,
-   "seen": 2.669,
+   "lat": 3.050125,
+   "lon": 104.659486,
+   "alt": 28750,
+   "speed": 435.9,
+   "heading": 200.97,
+   "seen": 56.671,
    "hex": "88813d",
    "reg": "VN-A634",
    "source": "adsb.lol"
   },
   {
-   "flight": "FD351",
-   "callsign": "AIQ351",
-   "gate": "G14",
-   "eta": "2026-12-29T12:10:00Z",
-   "sched": "2026-12-29T12:10:00Z",
-   "origin": "Bangkok",
-   "originCode": "DMK",
-   "status": "En Route / Delayed",
-   "lat": 11.786591,
-   "lon": 101.0853,
-   "alt": 30050,
-   "speed": 440.6,
-   "heading": 175.18,
-   "seen": 1.158,
-   "hex": "88044f",
-   "reg": "HS-ABO",
-   "source": "adsb.lol callsign"
+   "flight": "CX657",
+   "callsign": "CPA657",
+   "gate": "G19",
+   "eta": "2026-12-29T12:09:00Z",
+   "sched": "2026-12-29T12:05:00Z",
+   "origin": "Hong Kong",
+   "originCode": "HKG",
+   "status": "En Route / On Time",
+   "lat": 3.778473,
+   "lon": 104.640027,
+   "alt": 34675,
+   "speed": 454.0,
+   "heading": 172.41,
+   "seen": 1.669,
+   "hex": "780193",
+   "reg": "B-HLS",
+   "source": "adsb.lol"
   },
   {
    "flight": "7C2641",
@@ -105,12 +106,12 @@
    "origin": "Busan",
    "originCode": "PUS",
    "status": "En Route / On Time",
-   "lat": 21.718714,
-   "lon": 120.501658,
+   "lat": 21.260966,
+   "lon": 120.104828,
    "alt": 36000,
-   "speed": 424.3,
-   "heading": 219.17,
-   "seen": 0.0,
+   "speed": 433.7,
+   "heading": 219.01,
+   "seen": 0.732,
    "hex": "71c524",
    "reg": "HL8524",
    "source": "adsb.lol callsign"
@@ -124,12 +125,12 @@
    "origin": "Seoul (Incheon)",
    "originCode": "ICN",
    "status": "En Route / On Time",
-   "lat": 25.487366,
-   "lon": 122.558441,
+   "lat": 24.918686,
+   "lon": 122.291565,
    "alt": 34000,
-   "speed": 449.3,
-   "heading": 203.2,
-   "seen": 0.04,
+   "speed": 450.3,
+   "heading": 203.15,
+   "seen": 0.297,
    "hex": "71c765",
    "reg": "HL8765",
    "source": "adsb.lol callsign"
@@ -138,51 +139,51 @@
  "unmatched": [
   {
    "flight": "VJ983",
-   "eta": "2026-12-29T13:19:31Z",
+   "eta": "2026-12-29T12:08:57Z",
    "status": "En Route / Delayed",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 2 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 3 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
   },
   {
-   "flight": "CX657",
-   "eta": "2026-12-29T12:09:00Z",
-   "status": "En Route / On Time",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 2 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "flight": "FD351",
+   "eta": "2026-12-29T12:10:00Z",
+   "status": "En Route / Delayed",
+   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 3 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
   },
   {
    "flight": "8B141",
    "eta": "2026-12-29T12:11:00Z",
    "status": "En Route / On Time",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 2 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 3 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
   },
   {
    "flight": "ID7159",
    "eta": "2026-12-29T12:31:00Z",
    "status": "En Route / On Time",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 2 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 3 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
   },
   {
    "flight": "SL104",
    "eta": "2026-12-29T12:31:00Z",
    "status": "En Route / On Time",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 2 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 3 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
   },
   {
    "flight": "KE641",
    "eta": "2026-12-29T13:55:00Z",
    "status": "En Route / On Time",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 2 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 3 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
   },
   {
    "flight": "HO1605",
-   "eta": "2026-12-29T14:08:00Z",
+   "eta": "2026-12-29T14:04:00Z",
    "status": "En Route / On Time",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 2 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 3 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
   },
   {
    "flight": "KE645",
    "eta": "2026-12-29T15:58:00Z",
    "status": "En Route / On Time",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 2 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 3 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
   }
  ]
 }
