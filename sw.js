@@ -1,7 +1,7 @@
-// TOUCHDOWN T4 service worker v6
+// TOUCHDOWN T4 service worker v7
 // HTML/index + JSON: network-first (fresh deploy shows immediately, cache is
 // offline fallback only). Static assets: stale-while-revalidate.
-const C = 'touchdown-t4-v6';
+const C = 'touchdown-t4-v7';
 const STATIC = ['manifest.webmanifest', 'icon.svg', 'logo.webp', 'apex-logo.webp', 'cover.webp'];
 
 self.addEventListener('install', e => {
@@ -41,7 +41,9 @@ self.addEventListener('fetch', e => {
     // Network-first: always try fresh; fall back to cache only when offline.
     e.respondWith((async () => {
       try {
-        const r = await fetch(req, { cache: 'no-store' });
+        const r = await Promise.race([
+          fetch(req, { cache: 'no-store' }),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('slow network')), 4000))]);
         if (r.ok) {
           const c = await caches.open(C);
           // Cache under the plain path (query strings like ?t= must not split

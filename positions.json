@@ -1,22 +1,177 @@
 {
- "generatedAt": "2026-12-29T00:05:15.013378+00:00",
+ "generatedAt": "2026-12-29T01:14:53.229007+00:00",
  "source": "Multi-source ADS-B matched to Terminal 4 arrivals",
  "sourcesOk": [
   "adsb.lol point",
-  "OpenSky"
+  "OpenSky",
+  "adsb.lol callsign",
+  "adsb.fi callsign"
  ],
  "sourcesFailed": [
-  "airplanes.live: HTTP Error 403: Forbidden"
+  "airplanes.live: HTTP Error 403: Forbidden",
+  "adsb.fi MGL5661: HTTP Error 429: Too Many Requests"
  ],
- "boardGeneratedAt": "2026-12-28T04:08:56.190Z",
- "boardAgeMin": 1196,
+ "boardGeneratedAt": "2026-12-29T01:14:25.500781Z",
+ "boardAgeMin": 0,
  "center": [
   1.3644,
   103.9915
  ],
  "radiusNm": 250,
- "enrouteTotal": 0,
- "count": 0,
- "positions": [],
- "unmatched": []
+ "enrouteTotal": 12,
+ "count": 6,
+ "positions": [
+  {
+   "flight": "VJ813",
+   "callsign": "VJC813",
+   "gate": "G16",
+   "eta": "2026-12-29T01:51:00Z",
+   "sched": "2026-12-29T02:15:00Z",
+   "origin": "Ho Chi Minh City",
+   "originCode": "SGN",
+   "status": "En Route / On Time",
+   "lat": 2.630434,
+   "lon": 104.130028,
+   "alt": 23675,
+   "speed": 405.8,
+   "heading": 191.23,
+   "seen": 6.987,
+   "hex": "8881b1",
+   "reg": "VN-A535",
+   "source": "adsb.lol"
+  },
+  {
+   "flight": "ID7153",
+   "callsign": "BTK7153",
+   "gate": "G8",
+   "eta": "2026-12-29T02:09:00Z",
+   "sched": "2026-12-29T02:30:00Z",
+   "origin": "Jakarta",
+   "originCode": "CGK",
+   "status": "En Route / On Time",
+   "lat": -2.4542,
+   "lon": 104.573,
+   "alt": 33975,
+   "speed": 465.2,
+   "heading": 349.22,
+   "seen": 16.6,
+   "hex": "8a0a1f",
+   "reg": null,
+   "source": "OpenSky"
+  },
+  {
+   "flight": "8B151",
+   "callsign": "TNU151",
+   "gate": "G1",
+   "eta": "2026-12-29T02:28:00Z",
+   "sched": "2026-12-29T02:40:00Z",
+   "origin": "Jakarta",
+   "originCode": "CGK",
+   "status": "En Route / On Time",
+   "lat": -5.2197,
+   "lon": 105.9777,
+   "alt": 23100,
+   "speed": 411.1,
+   "heading": 330.57,
+   "seen": 224.6,
+   "hex": "8a0a67",
+   "reg": null,
+   "source": "OpenSky"
+  },
+  {
+   "flight": "IP988",
+   "callsign": "PAS988",
+   "gate": "G14",
+   "eta": "2026-12-29T02:43:00Z",
+   "sched": "2026-12-29T02:45:00Z",
+   "origin": "Jakarta",
+   "originCode": "CGK",
+   "status": "En Route / On Time",
+   "lat": -5.4196,
+   "lon": 106.2019,
+   "alt": 20725,
+   "speed": 388.6,
+   "heading": 330.73,
+   "seen": 10.6,
+   "hex": "8a0a89",
+   "reg": null,
+   "source": "OpenSky"
+  },
+  {
+   "flight": "SL100",
+   "callsign": "TLM100",
+   "gate": "G12",
+   "eta": "2026-12-29T03:20:00Z",
+   "sched": "2026-12-29T03:20:00Z",
+   "origin": "Bangkok",
+   "originCode": "DMK",
+   "status": "En Route / On Time",
+   "lat": 13.8558,
+   "lon": 100.5308,
+   "alt": 3675,
+   "speed": 213.5,
+   "heading": 251.99,
+   "seen": 4.6,
+   "hex": "8832b1",
+   "reg": null,
+   "source": "OpenSky"
+  },
+  {
+   "flight": "5J535",
+   "callsign": "CEB535",
+   "gate": "G2",
+   "eta": "2026-12-29T04:30:00Z",
+   "sched": "2026-12-29T04:40:00Z",
+   "origin": "Clark (Angeles)",
+   "originCode": "CRK",
+   "status": "En Route / On Time",
+   "lat": 13.5987,
+   "lon": 120.36,
+   "alt": 30725,
+   "speed": 478.1,
+   "heading": 217.95,
+   "seen": 4.6,
+   "hex": "758828",
+   "reg": null,
+   "source": "OpenSky"
+  }
+ ],
+ "unmatched": [
+  {
+   "flight": "5J817",
+   "eta": "2026-12-29T02:10:00Z",
+   "status": "En Route / Delayed",
+   "reason": "No ADS-B fix in any source \u2014 outside free receiver coverage / callsign not broadcast yet"
+  },
+  {
+   "flight": "8B551",
+   "eta": "2026-12-29T02:04:00Z",
+   "status": "En Route / On Time",
+   "reason": "No ADS-B fix in any source \u2014 outside free receiver coverage / callsign not broadcast yet"
+  },
+  {
+   "flight": "FD359",
+   "eta": "2026-12-29T02:30:00Z",
+   "status": "En Route / On Time",
+   "reason": "No ADS-B fix in any source \u2014 outside free receiver coverage / callsign not broadcast yet"
+  },
+  {
+   "flight": "HU747",
+   "eta": "2026-12-29T03:07:00Z",
+   "status": "En Route / On Time",
+   "reason": "No ADS-B fix in any source \u2014 outside free receiver coverage / callsign not broadcast yet"
+  },
+  {
+   "flight": "CX691",
+   "eta": "2026-12-29T03:52:00Z",
+   "status": "En Route / On Time",
+   "reason": "No ADS-B fix in any source \u2014 outside free receiver coverage / callsign not broadcast yet"
+  },
+  {
+   "flight": "CX759",
+   "eta": "2026-12-29T04:55:00Z",
+   "status": "Taxiing / Left Gate",
+   "reason": "No ADS-B fix in any source \u2014 outside free receiver coverage / callsign not broadcast yet"
+  }
+ ]
 }

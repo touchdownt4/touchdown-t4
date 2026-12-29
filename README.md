@@ -1,3 +1,4 @@
 # TOUCHDOWN T4
-Own HTTPS PWA for Changi Terminal 4 arrivals, officers/public work use. TOC Wallboard password-protected (client-side hash only — convenience lock, not server security).
-Data: data.json snapshot from FlightAware; live positions attempted from OpenSky/adsb.lol client-side (CORS/rate limits may block). Add repo secret FLIGHTAWARE_API_KEY to enable scheduled data refresh via GitHub Actions; without it data goes stale and site marks STALE honestly.
+Own HTTPS PWA for Changi Terminal 4 arrivals monitoring. TOC Wallboard password-protected (client-side hash only — convenience lock, not server security).
+Board: data.json (Today+Tomorrow SGT, Terminal 4 only) refreshed by the recurring TOUCHDOWN T4 audit (scripts/refresh_board.py via managed FlightAware; en-route FlightAware positions embedded with fix times). GitHub Actions update-data.yml also refreshes if a FLIGHTAWARE_API_KEY secret is ever added. Site marks board STALE after 20 minutes.
+Live air traffic: Cloudflare Worker /positions (multi-source free ADS-B, freshest fix wins) + positions.json backup (GitHub Actions, scripts/update_positions.py) + board FlightAware positions. Unmatched flights are shown honestly; no fake markers. Dead-reckoning movement between fixes is labelled estimated and stops after 10 minutes.

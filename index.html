@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TOUCHDOWN T4 — Changi Terminal 4 Arrivals</title><meta name="description" content="Live Changi Airport Terminal 4 arrival flights, countdowns, gates and TOC wallboard."><meta name="theme-color" content="#070708"><link rel="preconnect" href="https://unpkg.com"><link rel="preconnect" href="https://tile.openstreetmap.org"><link rel="preload" as="image" href="cover.webp" fetchpriority="high"><link rel="preload" as="image" href="logo.webp"><link rel="preload" as="fetch" href="data.json" crossorigin><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="logo.webp"><link rel="apple-touch-icon" href="logo.webp"><style>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>TOUCHDOWN T4 — Changi Terminal 4 Arrivals</title><meta name="description" content="Live Changi Airport Terminal 4 arrival flights, countdowns, gates and TOC wallboard."><meta name="theme-color" content="#070708"><link rel="preconnect" href="https://unpkg.com"><link rel="preconnect" href="https://tile.openstreetmap.org"><link rel="preload" as="image" href="cover.webp" fetchpriority="high"><link rel="preload" as="image" href="logo.webp"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="logo.webp"><link rel="apple-touch-icon" href="logo.webp"><style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f7f1de;background:#070708;min-height:100vh}
 body::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18),rgba(0,0,0,.72) 55%,#070708 92%),url('cover.webp') center/cover no-repeat;z-index:-2}
 body::after{content:"";position:fixed;inset:0;background:radial-gradient(900px 420px at 80% 0,rgba(212,175,55,.20),transparent 60%);z-index:-1;pointer-events:none}
@@ -9,7 +9,7 @@ header{position:relative;padding:18px 14px 0;max-width:1440px;margin:auto}
 h1{font-size:clamp(26px,5vw,46px);line-height:1;margin:4px 0;color:#fff;letter-spacing:2px;text-shadow:0 2px 18px #000}h1 span{color:#e8c766}
 .sub{font-size:13px;color:#eee;max-width:760px}.sync{margin-top:6px;font-size:12px;color:#ffe9a8}
 nav{position:sticky;top:0;z-index:20;display:flex;gap:6px;flex-wrap:wrap;margin:12px auto 0;max-width:1440px;padding:8px;border:1px solid rgba(212,175,55,.35);border-radius:14px;background:rgba(8,8,10,.88);backdrop-filter:blur(12px)}
-button,input,select{background:rgba(24,24,28,.94);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:8px 11px;font-size:13px;min-height:38px}
+button,input,select{background:rgba(24,24,28,.94);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:8px 11px;font-size:16px;min-height:44px}select{font-size:14px}
 button{cursor:pointer}button:hover{border-color:#d4af37}button.on{background:linear-gradient(180deg,#f3d67c,#c99b2f);color:#111;font-weight:700;border-color:#f3d67c}
 main{max-width:1440px;margin:auto;padding:12px 14px 28px}.tools{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px;padding:10px;border-radius:14px;background:rgba(8,8,10,.82);border:1px solid rgba(212,175,55,.30);backdrop-filter:blur(10px)}
 .tools input{flex:1;min-width:150px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(292px,1fr));gap:10px}
@@ -21,76 +21,214 @@ main{max-width:1440px;margin:auto;padding:12px 14px 28px}.tools{display:flex;gap
 .panel img{width:92px;height:92px;border-radius:20px;object-fit:cover}.panel input{width:min(100%,320px);text-align:center}
 .alert{background:rgba(74,18,18,.94);border:1px solid #ff7b7b;padding:9px 11px;border-radius:10px;margin:6px 0}
 .settings{max-width:640px;margin:auto;padding:18px;background:rgba(8,8,10,.90);border:1px solid rgba(212,175,55,.4);border-radius:16px}.settings label{display:block;padding:8px 0}
+.summary{display:flex;gap:6px;flex-wrap:wrap;max-width:1440px;margin:10px auto 0;padding:0 14px}
+.stat{flex:1 1 120px;background:rgba(8,8,10,.88);border:1px solid rgba(212,175,55,.4);border-radius:12px;padding:8px 10px;text-align:center}
+.stat b{display:block;font-size:20px;color:#ffe9a8}.stat span{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:#c9c2ae}
+.grouph{grid-column:1/-1;margin:10px 0 0;font-size:15px;letter-spacing:1px;color:#e8c766;text-transform:uppercase}
+.nextup{border:2px solid #d4af37;border-radius:16px;padding:14px;margin:0 0 12px;background:linear-gradient(120deg,rgba(74,52,5,.95),rgba(8,8,10,.94));box-shadow:0 0 26px rgba(212,175,55,.35)}
+.nextup b{font-size:24px;color:#fff}.nextup .gate{font-size:26px}
+.badge.soon{background:#7c2d12;color:#ffedd5;border:1px solid #fb923c}.badge.early{background:#052e16;color:#bbf7d0;border:1px solid #22c55e}
+.badge.nogate{background:#27272a;color:#d4d4d8;border:1px dashed #a1a1aa}.badge.changed{background:#581c87;color:#f3e8ff;border:1px solid #c084fc}
+.badge.cancel{background:#450a0a;color:#fecaca;border:1px solid #ef4444}
+.card.changed{border-color:#c084fc;box-shadow:0 0 0 2px rgba(192,132,252,.5),0 10px 28px rgba(0,0,0,.38)}
+.card.highlight{outline:3px solid #ffe9a8}
+.changetxt{color:#e9d5ff;font-size:12px;font-weight:700}
+body.compact .card{padding:8px;font-size:13px}body.compact .gate{font-size:16px}
+body.big{font-size:17px}body.big .card{padding:18px}body.big .card b{font-size:21px}body.big .gate{font-size:26px;padding:6px 14px}
+.opshead{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:0 0 10px;padding:12px;border:1px solid rgba(212,175,55,.55);border-radius:16px;background:linear-gradient(120deg,rgba(74,52,5,.9),rgba(8,8,10,.94))}
+.clock{font-size:clamp(28px,4vw,44px);font-weight:900;color:#fff;line-height:1}.clock small{display:block;font-size:13px;color:#ffe9a8;font-weight:600}
+.opsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin:0 0 12px}
+.opspanel{background:rgba(8,8,10,.9);border:1px solid rgba(212,175,55,.4);border-radius:16px;padding:12px;min-width:0}
+.opspanel h3{margin:0 0 8px;color:#e8c766;letter-spacing:1px;text-transform:uppercase;font-size:14px}
+.opsrow{display:flex;justify-content:space-between;gap:8px;padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer}
+.opsrow:hover{background:rgba(212,175,55,.12)}
+.tablewrap{overflow:auto;border:1px solid rgba(212,175,55,.4);border-radius:14px;background:rgba(8,8,10,.92);max-height:70dvh}
+table.ops{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+table.ops th{position:sticky;top:0;background:#171410;color:#ffe9a8;text-align:left;padding:8px;z-index:1}
+table.ops td{padding:7px 8px;border-bottom:1px solid rgba(255,255,255,.07)}
+table.ops tr{cursor:pointer}table.ops tr:hover td{background:rgba(212,175,55,.1)}
+.hourbar{display:flex;align-items:flex-end;gap:4px;height:90px}.hourcol{flex:1;text-align:center;font-size:10px;color:#c9c2ae}
+.hourcol i{display:block;background:linear-gradient(180deg,#f3d67c,#c99b2f);border-radius:4px 4px 0 0;margin:0 auto;width:80%}
 footer{text-align:right;max-width:1440px;margin:auto;color:#bdb49b;font-size:12px;padding:10px}.apex{margin-left:auto;width:min(260px,28vw);height:auto;border-radius:14px;border:1px solid rgba(212,175,55,.65);box-shadow:0 0 24px rgba(212,175,55,.28);flex:0 1 auto}.apexfoot{display:block;width:min(280px,72vw);height:auto;margin:8px 0 8px auto;border-radius:14px;border:1px solid rgba(212,175,55,.5)}
 @media(max-width:600px){header{padding:10px 10px 0}.hero{min-height:118px;padding:13px;gap:11px;flex-wrap:wrap}.logo{width:74px;height:74px;border-radius:16px}.apex{width:min(190px,58vw);margin-left:85px}h1{font-size:25px}.sub{font-size:12px}nav{margin-left:10px;margin-right:10px}nav button{flex:1 1 42%;padding:8px 5px}main{padding:10px}.grid{grid-template-columns:1fr}.tools input{flex-basis:100%}}
 @media(orientation:landscape) and (max-height:500px){.hero{min-height:92px;padding:10px 14px}.logo{width:66px;height:66px}h1{font-size:26px}.mapwrap{height:72vh;min-height:300px}}
-@media(max-width:600px){.mapwrap{height:62vh;min-height:420px}}
-</style></head><body><header><div class="hero"><img class="logo" src="logo.webp" width="104" height="104" decoding="async" fetchpriority="high" alt="TOUCHDOWN T4 gold wing-plane logo"><div><div class="eyebrow">Changi Airport · Terminal 4</div><h1>TOUCHDOWN <span>T4</span></h1><div class="sub">Arrival flights · gates · landing countdowns · officer deployment</div><div class="sync" id="sync">Loading flights…</div></div></div></header><nav><button data-v="board" class="on">✈ Arrivals</button><button data-v="mapv">Live Air Traffic</button><button data-v="toc">TOC Wallboard 🔐</button><button data-v="settings">⚙ Settings</button></nav><main><section id="board"><div class="tools"><button id="today" class="on">Today</button><button id="tomorrow">Tomorrow</button><input id="q" placeholder="Search flight / airline / origin"><select id="st"><option value="">All status</option><option>Landed</option><option>Delayed</option><option>Cancelled</option><option>En Route</option><option>Scheduled</option></select></div><div id="alerts"></div><div id="list" class="grid"></div></section><section id="mapv" class="hide"><div class="mapbar"><span class="muted" id="mapinfo">Terminal 4 flights only — loading positions…</span><button id="maprefresh">Refresh map</button></div><div id="selected" class="selectedpanel hide" aria-live="polite"></div><div class="mapwrap" id="mapwrap"><div class="mapload" id="mapload">Loading T4-only live map…</div><div id="t4map"></div></div><h3>On the way to Terminal 4 + recently landed</h3><p class="muted">Live page only: en-route T4 flights, plus LANDED flights for 30 minutes after landing. Landed flights then auto-disappear; departed / cancelled / diverted flights are removed immediately.</p><div id="planes" class="grid"></div></section><section id="toc" class="hide"><div id="lock" class="panel"><img src="logo.webp" width="92" height="92" loading="lazy" decoding="async" alt="TOUCHDOWN T4 logo"><h3>TOC Wallboard</h3><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button id="unlock">Unlock</button><p class="muted">Stays logged in on this device until you log out.</p></div><div id="wall" class="hide wall"><div class="wallbar"><b>TOC Wallboard · Logged in</b><button id="logout">Log out</button></div><div id="wallalerts"></div><div id="walllist" class="grid"></div></div></section><section id="settings" class="hide"><div class="settings"><h3>Settings</h3><label><input type="checkbox" id="sound"> Sound alerts</label><label><input type="checkbox" id="vib"> Vibrate</label><label><input type="checkbox" id="notif"> Browser notifications</label><label><input type="checkbox" id="mute"> Mute all</label><p class="muted">Saved-flight alerts only on Arrivals. TOC alerts all flights inside TOC only. Silent refresh every 10s; pull down to refresh. Install: browser menu → Add to Home screen.</p></div></section></main><footer><div>Developed by</div><img class="apexfoot" src="apex-logo.webp" width="720" height="342" loading="lazy" decoding="async" alt="Apex City Studios official logo">TOUCHDOWN T4 · Changi Terminal 4 arrivals</footer><script>
+@media(max-width:600px){.mapwrap{height:62dvh;min-height:420px}}
+@media(orientation:landscape) and (max-height:500px){.mapwrap{min-height:300px}}
+@media(prefers-reduced-motion:reduce){.planeicon.selected{animation:none}}
+</style></head><body><header><div class="hero"><img class="logo" src="logo.webp" width="104" height="104" decoding="async" fetchpriority="high" alt="TOUCHDOWN T4 gold wing-plane logo"><div><div class="eyebrow">Changi Airport · Terminal 4</div><h1>TOUCHDOWN <span>T4</span></h1><div class="sub">Arrival flights · gates · landing countdowns · officer deployment</div><div class="sync" id="sync">Loading flights…</div></div></div></header><nav><button data-v="board" class="on">✈ Arrivals</button><button data-v="mapv">Live Air Traffic</button><button data-v="toc">TOC Wallboard 🔐</button><button data-v="settings">⚙ Settings</button></nav><div class="summary" id="summary" aria-live="polite"></div><main><section id="board"><div id="nextup" class="nextup hide"></div><div class="tools"><button id="today" class="on">Today</button><button id="tomorrow">Tomorrow</button><input id="q" placeholder="Search flight / airline / origin"><select id="st"><option value="">All status</option><option>Landed</option><option>Delayed</option><option>Cancelled</option><option>En Route</option><option>Scheduled</option></select></div><div class="tools" id="quick"><button data-qf="all" class="on">All</button><button data-qf="soon">Landing soon</button><button data-qf="delayed">Delayed</button><button data-qf="changed">Gate changed</button><button data-qf="nopos">No live position</button><button id="density">View: Comfort</button></div><div id="changes" class="muted"></div><div id="alerts"></div><div id="list" class="grid"></div></section><section id="mapv" class="hide"><div class="mapbar"><span class="muted" id="mapinfo">Terminal 4 flights only — loading positions…</span><button id="maprefresh">Refresh map</button></div><div id="selected" class="selectedpanel hide" aria-live="polite"></div><div class="mapwrap" id="mapwrap"><div class="mapload" id="mapload">Loading T4-only live map…</div><div id="t4map"></div></div><h3>On the way to Terminal 4 + recently landed</h3><p class="muted">Live page only: en-route T4 flights, plus LANDED flights for 30 minutes after landing. Landed flights then auto-disappear; departed / cancelled / diverted flights are removed immediately.</p><div id="planes" class="grid"></div></section><section id="toc" class="hide"><div id="lock" class="panel"><img src="logo.webp" width="92" height="92" loading="lazy" decoding="async" alt="TOUCHDOWN T4 logo"><h3>TOC Wallboard</h3><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button id="unlock">Unlock</button><p class="muted">Stays logged in on this device until you log out.</p></div><div id="wall" class="hide wall"><div class="wallbar"><b>TOC Ops Centre · Terminal 4 · Logged in</b><span><button id="fullscreen">Fullscreen</button> <button id="autoscroll">Auto-scroll: Off</button> <button id="logout">Log out</button></span></div>
+<div class="opshead"><div class="clock"><span id="opsclock">--:--:--</span><small id="opsdate"></small></div><div class="summary" id="opssummary" style="margin:0;padding:0;flex:1"></div></div>
+<div id="wallalerts"></div><div id="opsnext" class="nextup hide"></div>
+<div class="opsgrid"><div class="opspanel"><h3>Live air traffic · T4 only</h3><div id="tocmapslot"></div><p class="muted">Tap a plane or row to focus. Dashed route = estimated path, not flown track.</p></div>
+<div class="opspanel"><h3>Incoming queue · next 10 landings</h3><div id="opsqueue"></div></div>
+<div class="opspanel"><h3>Exceptions</h3><div id="opsexc"></div></div>
+<div class="opspanel"><h3>Gate picture · next arrival per gate</h3><div id="opsgates"></div></div>
+<div class="opspanel"><h3>Arrival load · next 12 hours</h3><div id="opshours"></div><div id="opsweather" class="muted" style="margin-top:8px"></div></div>
+<div class="opspanel"><h3>Recent changes / event log</h3><div id="opslog"></div></div></div>
+<div class="tools"><input id="opsq" placeholder="Search flight / codeshare / origin / gate / airline"><select id="opsday"><option value="all">Today + Tomorrow</option><option value="0">Today</option><option value="1">Tomorrow</option></select><select id="opssort"><option value="eta">Sort: ETA</option><option value="gate">Sort: Gate</option><option value="status">Sort: Status</option></select></div>
+<div class="tablewrap"><table class="ops"><thead><tr><th>Flight</th><th>Airline</th><th>Origin</th><th>Sched</th><th>Est</th><th>Actual</th><th>Delay</th><th>Gate</th><th>Aircraft</th><th>Status</th><th>Live position</th></tr></thead><tbody id="opstable"></tbody></table></div>
+<div id="walllist" class="grid hide"></div></div></section><section id="settings" class="hide"><div class="settings"><h3>Settings</h3><label><input type="checkbox" id="sound"> Sound alerts</label><label><input type="checkbox" id="vib"> Vibrate</label><label><input type="checkbox" id="notif"> Browser notifications</label><label><input type="checkbox" id="mute"> Mute all</label><p class="muted">Saved-flight alerts only on Arrivals. TOC alerts all flights inside TOC only. Silent refresh every 10s; pull down to refresh. Install: browser menu → Add to Home screen.</p></div></section></main><footer><div>Developed by</div><img class="apexfoot" src="apex-logo.webp" width="720" height="342" loading="lazy" decoding="async" alt="Apex City Studios official logo">TOUCHDOWN T4 · Changi Terminal 4 arrivals</footer><script>
 const $=s=>document.querySelector(s);let flights=[],day=0,saved=new Set(JSON.parse(localStorage.saved||'[]')),prev={},toc=localStorage.tocUnlocked=='1';
+try{prev=JSON.parse(localStorage.t4_prevBoard||'{}')}catch(e){prev={}}
+let changedIds={},recentChanges=[];try{recentChanges=JSON.parse(localStorage.t4_changes||'[]')}catch(e){}
+let qf='all',firstBoard=true;
+document.body.className=localStorage.t4_density||'';
 const fmt=t=>t?new Date(t).toLocaleTimeString('en-SG',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Singapore'}):'—';
 const sgtDate=(off=0)=>new Date(Date.now()+off*864e5).toLocaleDateString('en-CA',{timeZone:'Asia/Singapore'});
 function cd(t){if(!t)return'';let s=Math.round((new Date(t)-Date.now())/1000);if(s<0)return 'landed/overdue '+Math.floor(-s/60)+'m';return 'lands in '+Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m '+s%60+'s'}
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fr24=f=>`<a class="fr24" href="https://www.flightradar24.com/data/flights/${encodeURIComponent(String(f.flight||'').toLowerCase().replace(/\s+/g,''))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Open ${f.flight} on Flightradar24">FR24 ↗</a>`;
-function card(f,wall){let eta=f.est||f.sched,dep=new Date(new Date(eta)-15*60000),dsec=Math.round((dep-Date.now())/1000);
-return `<div class="card" data-id="${f.id}" title="Show ${f.flight} on Live Air Traffic" tabindex="0"><span class="gate">${f.gate||'—'}</span><b>${f.flight}</b> ${saved.has(f.id)?'★':'<button onclick="event.stopPropagation();save(\''+f.id+'\')">☆ Save</button>'}<br>${f.origin||''} ${f.originCode||''} · ${f.airline||''} ${f.aircraft||''}<br>Sched ${fmt(f.sched)} · Est ${fmt(f.est)} · Actual ${fmt(f.actual)}<br><span class="${f.cancelled?'red':f.delay>900?'orange':'green'}">${f.cancelled?'Cancelled':f.diverted?'Diverted':f.status||'Scheduled'}${f.delay? ' · delay '+Math.round(f.delay/60)+'m':''}</span><br>${cd(eta)}<br><span class="${dsec<0?'red':'orange'}">Deploy by ${fmt(dep)} (${dsec<0?'OVERDUE '+Math.floor(-dsec/60)+'m':'in '+Math.floor(dsec/60)+'m'})</span>${f.codeshares?.length?'<div class="muted">'+f.codeshares.join(' ')+'</div>':''}<br>${fr24(f)}</div>`}
+function distKm(x){let dLat=(x.lat-1.3644)*Math.PI/180,dLon=(x.lon-103.9915)*Math.PI/180;return Math.round(12742*Math.asin(Math.sqrt(Math.sin(dLat/2)**2+Math.cos(1.3644*Math.PI/180)*Math.cos(x.lat*Math.PI/180)*Math.sin(dLon/2)**2)))}
+function badges(f){let ls=liveState(f),out=[];let eta=new Date(f.est||f.sched).getTime();
+if(f.cancelled)out.push('<span class="badge cancel">CANCELLED</span>');else if(f.diverted)out.push('<span class="badge cancel">DIVERTED</span>');
+else if(ls?.kind=='landed'||/landed|arrived|gate arrival/i.test(f.status||''))out.push('<span class="badge landed">LANDED</span>');
+else if(ls?.kind=='enroute'&&eta-Date.now()<30*60000)out.push('<span class="badge soon">LANDING SOON</span>');
+else if(ls?.kind=='enroute')out.push('<span class="badge enroute">EN ROUTE</span>');
+if(f.delay>900&&!f.cancelled)out.push('<span class="badge delayed">DELAYED</span>');
+if(f.delay<-900)out.push('<span class="badge early">EARLY</span>');
+if(!f.gate&&!f.cancelled)out.push('<span class="badge nogate">NO GATE YET</span>');
+if(changedIds[f.id])out.push('<span class="badge changed">CHANGED</span>');
+return out.join(' ')}
+function card(f,wall){let eta=f.est||f.sched,dep=new Date(new Date(eta)-15*60000),dsec=Math.round((dep-Date.now())/1000),done=f.cancelled||f.diverted||/landed|arrived|gate arrival/i.test(f.status||'');
+return `<div class="card${changedIds[f.id]?' changed':''}" data-id="${esc(f.id)}" title="Show ${f.flight} on Live Air Traffic" tabindex="0"><span class="gate">${f.gate||'—'}</span><b>${f.flight}</b> <button data-save="${esc(f.id)}">${saved.has(f.id)?'★ Saved':'☆ Save'}</button><br>${badges(f)}<br>${esc(f.origin||'')} ${esc(f.originCode||'')} · ${esc(f.airline||'')} ${esc(f.aircraft||'')}<br>Sched ${fmt(f.sched)} · Est ${fmt(f.est)} · Actual ${fmt(f.actual)}<br><span class="${f.cancelled?'red':f.delay>900?'orange':'green'}">${f.cancelled?'Cancelled':f.diverted?'Diverted':f.status||'Scheduled'}${f.delay>60?' · delay '+Math.round(f.delay/60)+'m':f.delay<-60?' · early '+Math.round(-f.delay/60)+'m':''}</span>${done?'':'<br>'+cd(eta)+`<br><span class="${dsec<0?'red':'orange'}">Deploy by ${fmt(dep)} (${dsec<0?'OVERDUE '+Math.floor(-dsec/60)+'m':'in '+(dsec>=3600?Math.floor(dsec/3600)+'h '+Math.floor(dsec%3600/60)+'m':Math.floor(dsec/60)+'m')})</span>`}${changedIds[f.id]?'<div class="changetxt">'+esc(changedIds[f.id])+'</div>':''}${f.codeshares?.length?'<div class="muted">'+esc(f.codeshares.join(' '))+'</div>':''}<br>${fr24(f)}</div>`}
 window.save=id=>{saved.has(id)?saved.delete(id):saved.add(id);localStorage.saved=JSON.stringify([...saved]);render()};
+function summary(){let now=Date.now(),live=liveFlights(),en=live.filter(x=>x.s.kind=='enroute'),la=live.filter(x=>x.s.kind=='landed');
+let soon=en.filter(x=>x.s.eta-now<60*60000).length,delayed=flights.filter(f=>f.delay>900&&!f.cancelled&&!/landed|arrived/i.test(f.status||'')).length;
+let matched=live.filter(x=>posFor(x.f)).length,age=boardAt?Math.round((now-new Date(boardAt))/60000):null;
+let stat=(v,l)=>'<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>';
+$('#summary').innerHTML=stat(en.length,'En route now')+stat(soon,'Landing in 60 mins')+stat(delayed,'Delayed')+stat(la.length,'Landed last 30 mins')+stat(age==null?'—':age+'m'+(age>20?' STALE':''),'Board data age')+stat(matched+'/'+live.length,'Live matched')}
+function nextUp(){let en=liveFlights().filter(x=>x.s.kind=='enroute').sort((a,b)=>a.s.eta-b.s.eta),el=$('#nextup');
+if(!en.length){el.classList.add('hide');return}let {f,s}=en[0],x=posFor(f);el.classList.remove('hide');
+el.innerHTML='<div class="eyebrow">Very next landing · Terminal 4</div><span class="gate">'+esc(f.gate||'—')+'</span><b>'+esc(f.flight)+'</b> '+badges(f)+'<br>'+esc(f.origin||'')+' '+esc(f.originCode||'')+' · ETA '+fmt(f.est||f.sched)+' · '+cd(f.est||f.sched)+(x?' · '+distKm(x)+' km from Changi · '+freshTxt(x):' · <span class="orange">No live position matched yet</span>')+'<br><button data-next="'+esc(f.id)+'">Show on Live Air Traffic</button>'}
+let opsLast=0,wake=null,autoScroll=false,autoTimer=null;
+async function wakeLock(){try{if('wakeLock'in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
+function opsRow(f,right){return '<div class="opsrow" data-id="'+esc(f.id)+'"><span><b>'+esc(f.flight)+'</b> '+esc(f.origin||'')+' '+esc(f.originCode||'')+' · Gate <b>'+esc(f.gate||'—')+'</b></span><span>'+right+'</span></div>'}
+function opsRender(force){if(!toc||currentView!='toc')return;let now=Date.now();if(!force&&now-opsLast<5000)return;opsLast=now;
+let live=liveFlights(),en=live.filter(x=>x.s.kind=='enroute'),la=live.filter(x=>x.s.kind=='landed');
+let canc=flights.filter(f=>f.cancelled||f.diverted).length,matched=live.filter(x=>posFor(x.f)).length;
+let age=boardAt?Math.round((now-new Date(boardAt))/60000):null;
+let stat=(v,l)=>'<div class="stat"><b>'+v+'</b><span>'+l+'</span></div>';
+$('#opssummary').innerHTML=stat(en.length,'En route')+stat(en.filter(x=>x.s.eta-now<60*60000).length,'Landing <60m')+stat(flights.filter(f=>f.delay>900&&!f.cancelled&&!/landed|arrived/i.test(f.status||'')).length,'Delayed')+stat(la.length,'Landed 30m')+stat(canc,'Cancelled/diverted')+stat(matched+'/'+live.length,'Live matched')+stat(age==null?'—':age+'m'+(age>20?' STALE':''),'Board age');
+// next landing hero (reuse nextUp content)
+let nx=$('#nextup');$('#opsnext').innerHTML=nx.innerHTML;$('#opsnext').classList.toggle('hide',nx.classList.contains('hide'));
+// queue
+let q=en.slice().sort((a,b)=>a.s.eta-b.s.eta).slice(0,10);
+$('#opsqueue').innerHTML=q.length?q.map(({f,s})=>opsRow(f,'ETA '+fmt(f.est||f.sched)+' · '+cd(f.est||f.sched)+' · '+(f.delay>60?'late '+Math.round(f.delay/60)+'m':f.delay<-60?'early '+Math.round(-f.delay/60)+'m':'on time')+' '+badges(f))).join(''):'<p class="muted">No en-route T4 flights right now.</p>';
+// exceptions
+let exc=[];
+for(let f of flights){let eta=new Date(f.est||f.sched).getTime(),ls=liveState(f);
+if(f.cancelled||f.diverted)exc.push([f,(f.cancelled?'Cancelled':'Diverted')+' (confirmed)']);
+else if(f.delay>=1800&&!/landed|arrived/i.test(f.status||''))exc.push([f,'Delayed '+Math.round(f.delay/60)+'m']);
+else if(f.delay<=-900&&eta>now)exc.push([f,'Early '+Math.round(-f.delay/60)+'m']);
+if(!f.gate&&eta>now&&eta-now<2*3600e3&&!f.cancelled)exc.push([f,'No gate yet, ETA '+fmt(f.est||f.sched)]);
+if(changedIds[f.id])exc.push([f,changedIds[f.id]]);
+if(ls?.kind=='enroute'&&!posFor(f))exc.push([f,'En route, no live fix — outside free coverage / callsign not broadcast'])}
+if(age>20)exc.unshift([null,'Board STALE '+age+'m — gate/ETA may have changed']);
+if(posData&&posData.feedDown)exc.unshift([null,'Position feed down — board positions only']);
+$('#opsexc').innerHTML=exc.length?exc.slice(0,30).map(([f,t])=>f?opsRow(f,esc(t)):'<div class="opsrow"><span class="orange"><b>'+esc(t)+'</b></span></div>').join(''):'<p class="muted">No exceptions.</p>';
+// gate picture
+let byGate={};for(let f of flights){let eta=new Date(f.est||f.sched).getTime();if(!f.gate||f.cancelled||eta<now-30*60000||/landed|arrived/i.test(f.status||''))continue;(byGate[f.gate]=byGate[f.gate]||[]).push(f)}
+let gates=Object.entries(byGate).map(([g,rows])=>{rows.sort((a,b)=>new Date(a.est||a.sched)-new Date(b.est||b.sched));return[g,rows]}).sort((a,b)=>new Date(a[1][0].est||a[1][0].sched)-new Date(b[1][0].est||b[1][0].sched));
+$('#opsgates').innerHTML=gates.length?gates.map(([g,rows])=>{let f=rows[0],back=rows[1]&&new Date(rows[1].est||rows[1].sched)-new Date(f.est||f.sched)<60*60000;return opsRow(f,'Gate <b>'+esc(g)+'</b> · '+fmt(f.est||f.sched)+' · '+cd(f.est||f.sched)+(back?' · <span class="orange">next same gate '+esc(rows[1].flight)+' '+fmt(rows[1].est||rows[1].sched)+'</span>':''))}).join(''):'<p class="muted">No upcoming gate arrivals.</p>';
+// hourly load next 12h
+let buckets=Array.from({length:12},(_,i)=>{let t=new Date(now+i*3600e3);return{label:t.toLocaleTimeString('en-SG',{hour:'2-digit',hour12:false,timeZone:'Asia/Singapore'}),n:0}});
+for(let f of flights){let eta=new Date(f.est||f.sched).getTime();let i=Math.floor((eta-now)/3600e3);if(i>=0&&i<12&&!f.cancelled)buckets[i].n++}
+let mx=Math.max(1,...buckets.map(b=>b.n));
+$('#opshours').innerHTML='<div class="hourbar">'+buckets.map(b=>'<div class="hourcol"><b>'+b.n+'</b><i style="height:'+Math.round(b.n/mx*56)+'px"></i>'+b.label+'</div>').join('')+'</div>';
+$('#opsweather').innerHTML=boardWeather?'Changi weather: '+esc(boardWeather.conditions||'')+' · '+esc(boardWeather.tempC??'—')+'°C · '+esc(boardWeather.wind||'')+' '+esc(boardWeather.windKt??'')+'kt · visibility '+esc(boardWeather.visibilityM??'—')+'m · airport delays: '+esc(boardWeather.delayCategory||'—')+'<br>Source: '+esc(boardWeather.source||'')+' · observed '+fmt(boardWeather.observedAt)+' SGT':'Weather source not in current board data.';
+$('#opslog').innerHTML=recentChanges.length?recentChanges.slice(0,15).map(c=>'<div class="opsrow"><span>'+esc(c.text)+'</span><span class="muted">'+new Date(c.t).toLocaleTimeString('en-SG',{hour12:false,timeZone:'Asia/Singapore'})+'</span></div>').join(''):'<p class="muted">No gate/ETA/status changes recorded yet on this device.</p>';
+// full table
+let oq=($('#opsq').value||'').toLowerCase(),oday=$('#opsday').value,osort=$('#opssort').value;
+let rows=flights.filter(f=>(oday=='all'||[f.sched,f.est,f.actual].some(t=>t&&new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Singapore'})==sgtDate(+oday)))&&(!oq||JSON.stringify(f).toLowerCase().includes(oq)));
+rows.sort((a,b)=>osort=='gate'?(a.gate||'ZZ').localeCompare(b.gate||'ZZ')||new Date(a.est||a.sched)-new Date(b.est||b.sched):osort=='status'?(a.status||'').localeCompare(b.status||''):new Date(a.est||a.sched)-new Date(b.est||b.sched));
+$('#opstable').innerHTML=rows.map(f=>{let x=posFor(f),ls=liveState(f);
+let pos=x?distKm(x)+' km · '+(x.alt??'—')+' ft · '+(x.speed==null?'—':Math.round(x.speed))+' kt · '+Math.round(x.heading||0)+'° · '+ageTxt(x)+' · '+esc(x.source||''):ls?.kind=='enroute'?'<span class="orange">No live fix — coverage/callsign</span>':ls?.kind=='landed'?'Landed':'—';
+return '<tr data-id="'+esc(f.id)+'"><td><b>'+esc(f.flight)+'</b>'+(f.codeshares?.length?'<br><span class="muted">'+esc(f.codeshares.join(' '))+'</span>':'')+'</td><td>'+esc(f.airline||'')+'</td><td>'+esc(f.origin||'')+' '+esc(f.originCode||'')+'</td><td>'+fmt(f.sched)+'</td><td>'+fmt(f.est)+'</td><td>'+fmt(f.actual)+'</td><td>'+(f.delay>60?'late '+Math.round(f.delay/60)+'m':f.delay<-60?'early '+Math.round(-f.delay/60)+'m':'—')+'</td><td><b>'+esc(f.gate||'—')+'</b></td><td>'+esc(f.aircraft||'')+(f.runway?' · RWY '+esc(f.runway):'')+'</td><td>'+badges(f)+' '+esc(f.status||'')+'</td><td>'+pos+'</td></tr>'}).join('')||'<tr><td colspan="11">No flights match.</td></tr>'}
 function render(){$('#lock').classList.toggle('hide',toc);$('#wall').classList.toggle('hide',!toc);let q=$('#q').value.toLowerCase(),st=$('#st').value,date=sgtDate(day);
-let a=flights.filter(f=>new Date(f.sched).toLocaleDateString('en-CA',{timeZone:'Asia/Singapore'})==date&&(!q||JSON.stringify(f).toLowerCase().includes(q))&&(!st||(f.status||'').includes(st)||(st=='Delayed'&&f.delay>900)));
-$('#list').innerHTML=a.map(f=>card(f)).join('')||'<p>No flights in data for this date.</p>';
-if(toc){let w=flights.filter(f=>new Date(f.est||f.sched)>Date.now()-3600e3).sort((x,y)=>new Date(x.est||x.sched)-new Date(y.est||y.sched));
+let inDay=f=>[f.sched,f.est,f.actual,f.landedAt].some(t=>t&&new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Singapore'})==date);
+let stOk=f=>!st||(st=='Landed'?/landed|arrived|gate arrival|taxiing/i.test(f.status||''):st=='Delayed'?f.delay>900||/delayed/i.test(f.status||''):st=='Cancelled'?f.cancelled:(f.status||'').includes(st));
+let a=flights.filter(f=>inDay(f)&&(!q||JSON.stringify(f).toLowerCase().includes(q))&&stOk(f));
+a.sort((x,y)=>{let xe=new Date(x.est||x.sched),ye=new Date(y.est||y.sched),now=Date.now(),xf=xe>now-1800e3,yf=ye>now-1800e3;return xf==yf?xe-ye:xf?-1:1});
+let quickOk=f=>qf=='all'||(qf=='soon'&&liveState(f)?.kind=='enroute'&&new Date(f.est||f.sched)-Date.now()<60*60000)||(qf=='delayed'&&f.delay>900&&!f.cancelled)||(qf=='changed'&&changedIds[f.id])||(qf=='nopos'&&liveState(f)?.kind=='enroute'&&!posFor(f));
+a=a.filter(quickOk);
+if(qf=='all'&&!q&&!st){let now=Date.now(),groups=[['Landing in under 30 mins',f=>{let e=new Date(f.est||f.sched);return liveState(f)?.kind=='enroute'&&e-now<30*60000}],['Next 1 hour',f=>{let e=new Date(f.est||f.sched);return e-now>=30*60000&&e-now<60*60000&&!f.cancelled&&!/landed|arrived/i.test(f.status||'')}],['1–3 hours',f=>{let e=new Date(f.est||f.sched);return e-now>=60*60000&&e-now<180*60000&&!f.cancelled}],['Later',f=>new Date(f.est||f.sched)-now>=180*60000],['Earlier / landed / cancelled',f=>true]],used=new Set(),html='';
+for(let [name,fn] of groups){let rows=a.filter(f=>!used.has(f.id)&&fn(f));rows.forEach(f=>used.add(f.id));if(rows.length)html+='<h3 class="grouph">'+name+' ('+rows.length+')</h3>'+rows.map(f=>card(f)).join('')}
+$('#list').innerHTML=html||'<p>No flights in data for this date.</p>'}else
+$('#list').innerHTML=a.map(f=>card(f)).join('')||'<p>No flights match.</p>';
+summary();nextUp();
+$('#changes').innerHTML=recentChanges.length?'<b>Recent changes:</b> '+recentChanges.slice(0,5).map(c=>esc(c.text)).join(' · '):'';
+opsRender();if(toc){let w=flights.filter(f=>new Date(f.est||f.sched)>Date.now()-3600e3).sort((x,y)=>new Date(x.est||x.sched)-new Date(y.est||y.sched));
 $('#walllist').innerHTML=w.map(f=>card(f,1)).join('')}if(!$('#mapv').classList.contains('hide'))planes()}
-async function load(){try{let d=await(await fetch('data.json'+(flights.length?'?t='+Date.now():''),{cache:flights.length?'no-store':'default'})).json();flights=d.flights;
-let age=Math.round((Date.now()-new Date(d.generatedAt))/60000);$('#sync').textContent='Data synced '+new Date(d.generatedAt).toLocaleString('en-SG',{timeZone:'Asia/Singapore'})+' SGT'+(age>20?' · STALE '+age+'m':'')+' · '+flights.length+' flights';
-checkAlerts();render()}catch(e){$('#sync').textContent='Data unavailable — retrying'}}
-function notify(t){if($('#mute').checked)return;if($('#vib').checked)navigator.vibrate?.(200);if($('#notif').checked&&Notification.permission=='granted')new Notification(t);if($('#sound').checked){try{new AudioContext().createOscillator().connect(new AudioContext().destination)}catch(e){}}}
-function checkAlerts(){let msgs=[];for(let f of flights){let p=prev[f.id];if(p&&(p.gate!=f.gate||p.est!=f.est||p.status!=f.status)){let m=`${f.flight}: ${p.gate||'—'}→${f.gate||'—'} gate, ETA ${fmt(p.est)}→${fmt(f.est)}, ${f.status}`;if(saved.has(f.id)){msgs.push(m);notify(m)}if(toc)$('#wallalerts').innerHTML='<div class="alert">'+m+'</div>'+$('#wallalerts').innerHTML}prev[f.id]=f}
-$('#alerts').innerHTML=msgs.map(m=>'<div class="alert">'+m+'</div>').join('')}
-function showView(v){document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v==v));['board','mapv','toc','settings'].forEach(x=>$('#'+x).classList.toggle('hide',x!=v));if(v=='mapv')planes()}
+let loadBusy=false,boardAt=null,boardWeather=null,currentView='board';
+async function load(){if(loadBusy)return;loadBusy=true;try{let d=await fetchJson('data.json?t='+Date.now(),8000);if(!Array.isArray(d.flights)||!d.flights.length)throw new Error('empty');flights=d.flights;boardAt=d.generatedAt;boardWeather=d.weather||null;
+let age=Math.round((Date.now()-new Date(d.generatedAt))/60000);$('#sync').textContent='Data synced '+new Date(d.generatedAt).toLocaleString('en-SG',{timeZone:'Asia/Singapore'})+' SGT'+(age>20?' · STALE '+age+'m — gate/ETA may have changed':'')+' · '+flights.length+' flights'+(d.coverage?' · '+d.coverage.today+' + '+d.coverage.tomorrow:'');
+checkAlerts();render()}catch(e){if(!flights.length)$('#sync').textContent='Data unavailable — retrying'}finally{loadBusy=false}}
+let audioCtx=null;
+function notify(t){if($('#mute').checked)return;if($('#vib').checked)navigator.vibrate?.(200);if($('#notif').checked&&window.Notification&&Notification.permission=='granted')new Notification(t);if($('#sound').checked){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.35)}catch(e){}}}
+['sound','vib','notif','mute'].forEach(id=>{let el=document.getElementById(id);el.checked=localStorage['t4_'+id]=='1';el.onchange=()=>{localStorage['t4_'+id]=el.checked?'1':'0';if(id=='notif'&&el.checked&&window.Notification&&Notification.permission=='default')Notification.requestPermission()}});
+function checkAlerts(){let msgs=[];for(let f of flights){let p=prev[f.id];let etaMove=p&&p.est&&f.est?Math.abs(new Date(f.est)-new Date(p.est)):0;if(p&&(p.gate!=f.gate||etaMove>=300000||p.status!=f.status)){let m=`${f.flight}: ${p.gate||'—'}→${f.gate||'—'} gate, ETA ${fmt(p.est)}→${fmt(f.est)}, ${f.status}`;changedIds[f.id]=m;if(!recentChanges.some(c=>c.text==m)){recentChanges.unshift({t:Date.now(),text:m});recentChanges=recentChanges.slice(0,20);localStorage.t4_changes=JSON.stringify(recentChanges)}if(saved.has(f.id)){msgs.push(m);if(!firstBoard)notify(m)}if(toc){$('#wallalerts').innerHTML='<div class="alert">'+esc(m)+'</div>'+$('#wallalerts').innerHTML;while($('#wallalerts').children.length>20)$('#wallalerts').lastChild.remove()}}prev[f.id]=f}
+$('#alerts').innerHTML=msgs.map(m=>'<div class="alert">'+esc(m)+'</div>').join('');
+let snap={};for(let f of flights)snap[f.id]={gate:f.gate,est:f.est,status:f.status};localStorage.t4_prevBoard=JSON.stringify(snap);firstBoard=false}
+function showView(v){currentView=v;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v==v));['board','mapv','toc','settings'].forEach(x=>$('#'+x).classList.toggle('hide',x!=v));
+let mw=$('#mapwrap');if(v=='toc'&&toc){$('#tocmapslot').appendChild(mw);if(!localStorage.t4_density)document.body.className='big';planes();opsRender(true);wakeLock()}else if(v=='mapv'){$('#mapv').insertBefore(mw,$('#mapv h3'));planes()}
+if(v!='toc'&&!localStorage.t4_density)document.body.className=''}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showView(b.dataset.v));
-document.addEventListener('click',e=>{let c=e.target.closest('.card[data-id],.card[data-flight]');if(c&&!e.target.closest('button,a'))selectFlight(c.dataset.id||c.dataset.flight)});
+document.addEventListener('click',e=>{let nx=e.target.closest('[data-next]');if(nx){selectFlight(nx.dataset.next);return}let sv=e.target.closest('[data-save]');if(sv){e.stopPropagation();save(sv.dataset.save);return}let c=e.target.closest('.card[data-id],.card[data-flight]');if(c&&!e.target.closest('button,a'))selectFlight(c.dataset.id||c.dataset.flight)});
 document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches?.('.card[data-id],.card[data-flight]')){e.preventDefault();selectFlight(e.target.dataset.id||e.target.dataset.flight)}});
 $('#today').onclick=()=>{day=0;$('#today').classList.add('on');$('#tomorrow').classList.remove('on');render()};
 $('#tomorrow').onclick=()=>{day=1;$('#tomorrow').classList.add('on');$('#today').classList.remove('on');render()};
 $('#q').oninput=render;$('#st').onchange=render;
+['opsq','opsday','opssort'].forEach(id=>document.getElementById(id).addEventListener('input',()=>opsRender(true)));
+setInterval(()=>{let d=new Date();$('#opsclock').textContent=d.toLocaleTimeString('en-SG',{hour12:false,timeZone:'Asia/Singapore'});$('#opsdate').textContent=d.toLocaleDateString('en-SG',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Singapore'})+' · Singapore'},1000);
+$('#fullscreen').onclick=()=>{let el=$('#wall');if(document.fullscreenElement)document.exitFullscreen();else el.requestFullscreen?.()};
+$('#autoscroll').onclick=e=>{autoScroll=!autoScroll;e.target.textContent='Auto-scroll: '+(autoScroll?'On':'Off');clearInterval(autoTimer);if(autoScroll)autoTimer=setInterval(()=>{if(currentView=='toc'&&!document.hidden)scrollBy({top:innerHeight*.7,behavior:'smooth'})},8000)};
+addEventListener('pointerdown',()=>{if(autoScroll){clearInterval(autoTimer);autoTimer=setInterval(()=>{if(currentView=='toc'&&!document.hidden)scrollBy({top:innerHeight*.7,behavior:'smooth'})},30000)}});
+document.querySelectorAll('[data-qf]').forEach(b=>b.onclick=()=>{qf=b.dataset.qf;document.querySelectorAll('[data-qf]').forEach(x=>x.classList.toggle('on',x==b));render()});
+let densBtn=$('#density');let densLabel=()=>densBtn.textContent='View: '+(document.body.className=='compact'?'Compact':document.body.className=='big'?'Comfort-Big':'Comfort');densLabel();
+densBtn.onclick=()=>{document.body.className=document.body.className==''?'compact':document.body.className=='compact'?'big':'';localStorage.t4_density=document.body.className;densLabel()};
 const HASH='cd0f4b6efa4d2a2286dcaaf4e2fb79d46d8e4689118d68023e018d21c041e698';
 $('#unlock').onclick=async()=>{let h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode($('#pw').value)))].map(x=>x.toString(16).padStart(2,'0')).join('');
-if(h==HASH){toc=true;localStorage.tocUnlocked='1';$('#pw').value='';$('#lock').classList.add('hide');$('#wall').classList.remove('hide');render()}else alert('Wrong password')};
-$('#logout').onclick=()=>{toc=false;localStorage.removeItem('tocUnlocked');$('#pw').value='';render()};
-setInterval(render,1000);
-setInterval(load,10000);load();
+if(h==HASH){toc=true;localStorage.tocUnlocked='1';$('#pw').value='';$('#lock').classList.add('hide');$('#wall').classList.remove('hide');render();showView('toc')}else alert('Wrong password')};
+$('#pw').addEventListener('keydown',e=>{if(e.key=='Enter')$('#unlock').click()});
+$('#logout').onclick=()=>{toc=false;localStorage.removeItem('tocUnlocked');$('#pw').value='';$('#wallalerts').innerHTML='';$('#walllist').innerHTML='';render()};
+setInterval(()=>{if(!document.hidden&&document.activeElement?.id!='q')render()},1000);
+setInterval(()=>{if(!document.hidden)load()},10000);load();
 let ty=0;addEventListener('touchstart',e=>ty=e.touches[0].clientY);addEventListener('touchend',e=>{if(scrollY==0&&e.changedTouches[0].clientY-ty>80)load()});
 let map,markers={},posData=null,posAt=0,mapTimer,selected=null,routeLayer=null,originMarker=null,planesBusy=false,lastPosFetch=0,posBusy=false;
 const POS_API='https://touchdown-t4-api.lumieremaisonsg.workers.dev/positions';
-const ICAO={'5J':'CEB','7C':'JJA','AQ':'JYH','KE':'KAL','CX':'CPA','HO':'DKH','HU':'CHH','9C':'CQH','AK':'AXM','OD':'MXD','8B':'TNU','VJ':'VJC','ID':'BTK','FD':'AIQ','IP':'PAS','SL':'TLM','GJ':'CDC','NX':'AMU','PN':'CHB','9G':'SPQ','KR':'KME','OM':'MGL','W2':'WLC','EK':'UAE','AA':'AAL','QR':'QTR','GF':'GFA','MU':'CES','SQ':'SIA','TR':'TGW','MH':'MAS','GA':'GIA','JT':'LNI','QZ':'AWQ','D7':'XAX','TZ':'SCO','3K':'JSA','VN':'HVN','TG':'THA','PR':'PAL','BI':'RBA','UK':'VTI','AI':'AIC','6E':'IGO','EY':'ETD','TK':'THY'};
+const ICAO={'5J':'CEB','7C':'JJA','AQ':'JYH','KE':'KAL','CX':'CPA','HO':'DKH','HU':'CHH','9C':'CQH','AK':'AXM','OD':'MXD','8B':'TNU','VJ':'VJC','ID':'BTK','FD':'AIQ','IP':'PAS','SL':'TLM','GJ':'CDC','NX':'AMU','PN':'CHB','9G':'SPQ','KR':'KME','OM':'MGL','W2':'WLC','EK':'UAE','AA':'AAL','QR':'QTR','GF':'GFA','MU':'CES','SQ':'SIA','TR':'TGW','MH':'MAS','GA':'GIA','JT':'LNI','QZ':'AWQ','D7':'XAX','TZ':'SCO','3K':'JSA','VN':'HVN','TG':'THA','PR':'PAL','BI':'RBA','UK':'VTI','AI':'AIC','6E':'IGO','EY':'ETD','TK':'THY','AS':'ASA','AY':'FIN','BA':'BAW','DL':'DAL','FJ':'FJI','OZ':'AAR','UL':'ALK','WS':'WJA','ZE':'ESR','TW':'TWB','LJ':'JNA','BX':'ABL','RS':'ASV','RF':'EOK','YP':'APZ','3U':'CSC','ZH':'CSZ','MF':'CXA','CZ':'CSN','CA':'CCA','FM':'CSH','SC':'CDG','GS':'GCR','KY':'KNA','8L':'LKE','JD':'CBJ','8G':'DTL'};
 function icaoCallsign(flight){let m=/^([A-Z0-9]{2})0*(\d+)([A-Z]?)$/.exec((flight||'').toUpperCase().replace(/\s/g,''));return m&&ICAO[m[1]]?ICAO[m[1]]+parseInt(m[2],10)+m[3]:null}
-function enrouteCallsigns(){let mapCs={},list=[];let en=liveFlights().filter(x=>x.s.kind=='enroute');
-for(let pass=0;pass<2;pass++)for(let {f} of en){let cands=pass==0?[f.flight]:(f.codeshares||[]);for(let c of cands){let cs=icaoCallsign(c);if(cs&&!mapCs[cs]&&list.length<40){mapCs[cs]=f;list.push(cs)}}}
+function enrouteCallsigns(){let mapCs={},list=[];let en=liveFlights();
+for(let pass=0;pass<2;pass++)for(let {f} of en){let cands=pass==0?[f.callsign||f.flight]:(f.codeshares||[]);for(let c of cands){let cs=pass==0&&f.callsign?String(c).toUpperCase().replace(/\s/g,''):icaoCallsign(c)||String(c||'').toUpperCase().replace(/\s/g,'');if(cs&&!mapCs[cs]&&list.length<40){mapCs[cs]=f;list.push(cs)}}}
 return{list,mapCs}}
 const T4=[1.3644,103.9915],AIRPORTS={BKI:[5.937,116.051],CAN:[23.392,113.299],CEB:[10.307,123.979],CGK:[-6.126,106.656],CKG:[29.719,106.641],CRK:[15.186,120.56],CXR:[11.998,109.219],DAD:[16.044,108.199],DMK:[13.913,100.607],DPS:[-8.748,115.167],DYG:[29.103,110.443],HAK:[19.934,110.459],HAN:[21.214,105.802],HKG:[22.308,113.918],ICN:[37.46,126.441],KCH:[1.484,110.347],KUL:[2.746,101.71],LGK:[6.33,99.729],MFM:[22.149,113.592],MNL:[14.508,121.019],PEN:[5.297,100.277],PQC:[10.227,103.967],PUS:[35.179,128.938],PVG:[31.144,121.808],SGN:[10.818,106.652],SYX:[18.303,109.412],SZB:[3.131,101.549],UBN:[47.845,106.766],WNZ:[27.912,120.852],WUX:[31.494,120.429]};
 function arc(a,b,n=48){let r=Math.PI/180,A=[a[0]*r,a[1]*r],B=[b[0]*r,b[1]*r],d=2*Math.asin(Math.sqrt(Math.sin((B[0]-A[0])/2)**2+Math.cos(A[0])*Math.cos(B[0])*Math.sin((B[1]-A[1])/2)**2));if(!d)return[a,b];return Array.from({length:n+1},(_,i)=>{let f=i/n,x=Math.sin((1-f)*d)/Math.sin(d),y=Math.sin(f*d)/Math.sin(d),la=Math.asin(x*Math.sin(A[0])+y*Math.sin(B[0])),lo=A[1]+Math.atan2(y*Math.sin(B[1]-A[1])*Math.cos(B[0]),x*Math.cos(A[0])+y*Math.cos(B[0])*Math.cos(B[1]-A[1]));return[la/r,lo/r]})}
-async function selectFlight(key){let f=flights.find(x=>x.id==key)||flights.filter(x=>x.flight==key).sort((a,b)=>Math.abs(new Date(a.est||a.sched)-Date.now())-Math.abs(new Date(b.est||b.sched)-Date.now()))[0];if(!f)return;selected=f;showView('mapv');await planes();drawSelected(true);setTimeout(()=>$('#mapwrap').scrollIntoView({behavior:'smooth',block:'start'}),80)}
+async function selectFlight(key){let f=flights.find(x=>x.id==key)||flights.filter(x=>x.flight==key).sort((a,b)=>Math.abs(new Date(a.est||a.sched)-Date.now())-Math.abs(new Date(b.est||b.sched)-Date.now()))[0];if(!f)return;selected=f;if(currentView!='toc')showView('mapv');await planes();drawSelected(true);setTimeout(()=>$('#mapwrap').scrollIntoView({behavior:'smooth',block:'start'}),80)}
 
 function liveState(f,now=Date.now()){let st=(f.status||'').toLowerCase(),eta=new Date(f.est||f.sched).getTime();
-if(f.cancelled||f.diverted||/cancel|divert|depart/.test(st))return null;
-let landed=/landed|arrived|gate arrival|taxiing/.test(st),landAt=new Date(f.actual||f.est||f.sched).getTime();
+if(f.cancelled||f.diverted||/cancel|divert/.test(st))return null;
+let landed=!!f.landedAt||/landed|arrived|gate arrival/.test(st),landAt=new Date(f.landedAt||f.actual||f.est||f.sched).getTime();
 if(landed)return landAt<=now&&now-landAt<=30*60000?{kind:'landed',landAt,hideAt:landAt+30*60000}:null;
-let enroute=/en route/.test(st)||st.trim()=='delayed';
-return enroute&&eta>now?{kind:'enroute',eta,delayed:/delay/.test(st)||f.delay>900}:null}
+let enroute=/en route/.test(st)||!!f.departedAt;
+return enroute&&eta>now-45*60000?{kind:'enroute',eta,delayed:/delay/.test(st)||f.delay>900,etaPassed:eta<=now}:null}
 function liveFlights(now=Date.now()){return flights.map(f=>({f,s:liveState(f,now)})).filter(x=>x.s).sort((a,b)=>a.s.kind==b.s.kind?(a.s.kind=='enroute'?a.s.eta-b.s.eta:b.s.landAt-a.s.landAt):a.s.kind=='enroute'?-1:1)}
 function posFor(f){return (posData?.positions||[]).find(p=>p.flight==f.flight&&Math.abs(new Date(p.eta||f.est||f.sched)-new Date(f.est||f.sched))<2*3600e3)}
 function fixAge(x){if(x.fixAt)return Math.max(0,Math.round((Date.now()-x.fixAt)/1000));let gen=posData?new Date(posData.generatedAt).getTime():Date.now();return Math.max(0,Math.round((Date.now()-gen)/1000+(x.seen||0)))}
 function ageTxt(x){let a=fixAge(x);return a<90?a+'s ago':Math.round(a/60)+'m ago'}
-function freshTxt(x){let a=fixAge(x);return a<=120?'<span class="green">Position '+ageTxt(x)+'</span>':a<=600?'<span class="orange">Position '+ageTxt(x)+' · estimated movement</span>':'<span class="orange">STALE position '+ageTxt(x)+' · movement stopped</span>'}
+function freshTxt(x){let a=fixAge(x);return a<=120?'<span class="green">Position '+ageTxt(x)+' · movement estimated</span>':a<=600?'<span class="orange">Position '+ageTxt(x)+' · estimated movement</span>':'<span class="orange">STALE position '+ageTxt(x)+' · movement stopped</span>'}
 function drawSelected(fit){if(!selected)return;let f=selected,eta=f.est||f.sched,ls=liveState(f),x=ls?posFor(f):null,org=AIRPORTS[f.originCode],panel=$('#selected');panel.classList.remove('hide');
-panel.innerHTML=(ls?.kind=='landed'?'<span class="badge landed">LANDED</span> ':'')+`<b>✈ ${f.flight}</b> · ${f.origin||''} ${f.originCode||''} → Changi T4 · Gate <b>${f.gate||'—'}</b> · ETA ${fmt(eta)} · ${cd(eta)}`+(x?` · ${freshTxt(x)} · Alt ${x.alt??'—'} ft · ${Math.round(x.speed||0)} kt`:` · <span class="orange">No live position yet</span> — dashed route only, no fake aircraft marker.`)+` ${fr24(f)}`;
+panel.innerHTML=(ls?.kind=='landed'?'<span class="badge landed">LANDED</span> ':'')+`<b>✈ ${f.flight}</b> · ${f.origin||''} ${f.originCode||''} → Changi T4 · Gate <b>${f.gate||'—'}</b> · ETA ${fmt(eta)} · ${cd(eta)}`+(x?` · ${freshTxt(x)} · ${distKm(x)} km from Changi · Alt ${x.alt??'—'} ft · ${x.speed==null?'—':Math.round(x.speed)} kt · ${esc(x.source||'')}`:` · <span class="orange">No live position yet</span> — dashed route only, no fake aircraft marker.`)+` ${fr24(f)}`;
 if(!map||!window.L)return;if(routeLayer)map.removeLayer(routeLayer);if(originMarker)map.removeLayer(originMarker);routeLayer=L.layerGroup().addTo(map);
 let pts=[];if(org){originMarker=L.circleMarker(org,{radius:6,color:'#f3d67c',fillColor:'#111',fillOpacity:1,weight:2}).addTo(routeLayer).bindPopup(`<b>${f.origin||f.originCode}</b> ${f.originCode||''}`);pts.push(org)}
-if(x&&markers[f.id]){let live=markers[f.id].getLatLng(),lp=[live.lat,live.lng];if(org)L.polyline(arc(org,lp),{color:'#d4af37',weight:3,opacity:.9}).addTo(routeLayer);L.polyline(arc(lp,T4),{color:'#ffe9a8',weight:4,opacity:1}).addTo(routeLayer);pts.push(lp);
+if(x&&markers[f.id]){let live=markers[f.id].getLatLng(),lp=[live.lat,live.lng];if(org)L.polyline(arc(org,lp),{color:'#d4af37',weight:3,opacity:.75,dashArray:'6 7'}).addTo(routeLayer);L.polyline(arc(lp,T4),{color:'#ffe9a8',weight:4,opacity:1}).addTo(routeLayer);pts.push(lp);
 markers[f.id].setZIndexOffset(1000);if(fit)setTimeout(()=>markers[f.id]?.openPopup(),250)}else if(org)L.polyline(arc(org,T4),{color:'#d4af37',weight:3,opacity:.85,dashArray:'8 8'}).addTo(routeLayer);
 pts.push(T4);if(fit&&pts.length>1)map.fitBounds(pts,{padding:[45,45],maxZoom:8});else if(fit)map.setView(T4,8)}
 async function loadLeaflet(){if(window.L)return;await new Promise((res,rej)=>{let c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.append(c);let j=document.createElement('script');j.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';j.onload=res;j.onerror=rej;document.head.append(j)})}
-async function planes(){if(planesBusy)return;planesBusy=true;try{await loadLeaflet();if(!map){map=L.map('t4map').setView([1.3644,103.9915],7);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'© OpenStreetMap'}).addTo(map);L.marker([1.3644,103.9915]).addTo(map).bindPopup('<b>Changi Terminal 4</b>')}
-setTimeout(()=>map.invalidateSize(),60);if(Date.now()-lastPosFetch>9000)await refreshPos();else drawPos();clearInterval(mapTimer);mapTimer=setInterval(refreshPos,10000)}catch(e){$('#mapinfo').textContent='Map failed to load — check connection.'}planesBusy=false;$('#mapload').classList.add('hide')}
+let mapFitted=false,mapTouched=false;
+async function planes(){if(planesBusy)return;planesBusy=true;try{await loadLeaflet();if(!map){map=L.map('t4map').setView([1.3644,103.9915],7);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:12,attribution:'© OpenStreetMap'}).addTo(map);L.marker([1.3644,103.9915]).addTo(map).bindPopup('<b>Changi Terminal 4</b>');map.on('dragstart zoomstart',()=>mapTouched=true)}
+setTimeout(()=>map.invalidateSize(),60)}catch(e){$('#mapload').textContent='Map failed to load — live list below still works.'}
+try{if(Date.now()-lastPosFetch>9000)await refreshPos();else drawPos()}catch(e){}
+clearInterval(mapTimer);mapTimer=setInterval(()=>{if(!document.hidden&&!$('#mapv').classList.contains('hide'))refreshPos()},10000);
+planesBusy=false;if(map)$('#mapload').classList.add('hide')}
 async function fetchJson(url,ms=8000){let c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{let r=await fetch(url,{cache:'no-store',signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
 async function refreshPos(){if(posBusy)return;posBusy=true;lastPosFetch=Date.now();
 try{
@@ -100,7 +238,9 @@ let [live,backup]=await Promise.allSettled([
  fetchJson('positions.json?t='+Date.now())]);
 let byFlight={};
 let addPos=(f,p,genAt,src)=>{if(!f||!isFinite(p.lat)||!isFinite(p.lon)||Math.abs(p.lat)>90||Math.abs(p.lon)>180)return;
-let seen=isFinite(p.seen)?Math.max(0,p.seen):0,fixAt=(genAt||Date.now())-seen*1000;
+let dLat=(p.lat-1.3644)*Math.PI/180,dLon=(p.lon-103.9915)*Math.PI/180,dist=12742*Math.asin(Math.sqrt(Math.sin(dLat/2)**2+Math.cos(1.3644*Math.PI/180)*Math.cos(p.lat*Math.PI/180)*Math.sin(dLon/2)**2));if(dist>3500)return;
+let seen=isFinite(p.seen)?Math.max(0,p.seen):null,fixAt=p.fixAt?new Date(p.fixAt).getTime():(seen==null?null:(genAt||Date.now())-seen*1000);
+if(!fixAt||Date.now()-fixAt>1800e3)return;seen=Math.max(0,(Date.now()-fixAt)/1000);
 let q={flight:f.flight,callsign:p.callsign||icaoCallsign(f.flight),gate:f.gate,eta:f.est||f.sched,lat:+p.lat,lon:+p.lon,alt:isFinite(p.alt)?+p.alt:null,speed:isFinite(p.speed)?+p.speed:null,heading:isFinite(p.heading)?+p.heading:null,seen,fixAt,source:src};
 let k=f.id||f.flight;if(!byFlight[k]||fixAt>byFlight[k].fixAt)byFlight[k]=q};
 let liveAt=null,backupAt=null;
@@ -108,28 +248,31 @@ if(backup.status=='fulfilled'&&backup.value){backupAt=new Date(backup.value.gene
  for(let p of backup.value.positions||[]){let f=flights.filter(x=>x.flight==p.flight).sort((a,b)=>Math.abs(new Date(a.est||a.sched)-new Date(p.eta||a.est||a.sched))-Math.abs(new Date(b.est||b.sched)-new Date(p.eta||b.est||b.sched)))[0];addPos(f,p,backupAt,'Live ADS-B')}}
 if(live.status=='fulfilled'&&live.value){liveAt=new Date(live.value.generatedAt).getTime()||Date.now();
  for(let p of live.value.positions||[])addPos(mapCs[(p.callsign||'').toUpperCase()],p,liveAt,'Live ADS-B')}
-if(liveAt||backupAt){posData={generatedAt:new Date(liveAt||backupAt).toISOString(),liveAt,backupAt,positions:Object.values(byFlight)};posAt=Date.now()}
+for(let f of flights)if(f.pos)addPos(f,f.pos,boardAt?new Date(boardAt).getTime():null,'FlightAware');
+let feedDown=(live.status!='fulfilled'||!live.value||!(live.value.sourcesOk||[]).length)&&!Object.keys(byFlight).length;
+if(liveAt||backupAt||Object.keys(byFlight).length){posData={generatedAt:new Date(liveAt||backupAt||Date.now()).toISOString(),liveAt,backupAt,feedDown,positions:Object.values(byFlight)};posAt=Date.now()}
 else if(!posData)posData={generatedAt:new Date().toISOString(),positions:[]};
 }catch(e){if(!posData)posData={generatedAt:new Date().toISOString(),positions:[]}}
 posBusy=false;drawPos(true)}
 let lastDraw=0;
-function drawPos(force){if(!map)return;if(!force&&Date.now()-lastDraw<5000)return;lastDraw=Date.now();
+function drawPos(force){if(!force&&Date.now()-lastDraw<5000)return;lastDraw=Date.now();
 let live=liveFlights(),en=live.filter(x=>x.s.kind=='enroute'),la=live.filter(x=>x.s.kind=='landed');
 let matched=live.map(x=>({...x,p:posFor(x.f)})).filter(x=>x.p);
 let ageS=posData?Math.round((Date.now()-new Date(posData.generatedAt))/1000):null,age=ageS==null?null:Math.round(ageS/60);
-$('#mapinfo').innerHTML=`<b>On way to T4:</b> ${en.length} en route · <b>${la.length} LANDED</b> (auto-hide 30m after landing) · ${matched.length} matched live position${matched.length==1?'':'s'}`+(posData?` · positions synced ${new Date(posData.generatedAt).toLocaleTimeString('en-SG',{timeZone:'Asia/Singapore'})} SGT`:'')+(ageS!=null?` · data age ${ageS<90?ageS+'s':age+'m'}`:'')+(posData&&posData.liveAt?' · live feed':' · backup feed')+(age>10?` · <span class="orange">STALE — not realtime</span>`:' · markers move every 1s from last real fix (estimated)');
+$('#mapinfo').innerHTML=(posData&&posData.feedDown?'<span class="orange"><b>Position feed down</b> — board only.</span> ':'')+`<b>On way to T4:</b> ${en.length} en route · <b>${la.length} LANDED</b> (auto-hide 30m after landing) · ${matched.length}/${live.length} matched live position${matched.length==1?'':'s'}`+(posData?` · positions synced ${new Date(posData.generatedAt).toLocaleTimeString('en-SG',{timeZone:'Asia/Singapore'})} SGT`:'')+(ageS!=null?` · data age ${ageS<90?ageS+'s':age+'m'}`:'')+(posData&&posData.liveAt?' · live feed':' · backup feed')+(age>10?` · <span class="orange">STALE — not realtime</span>`:' · markers move every 1s from last real fix (estimated)');
 let seen=new Set();
-for(let {f,s:ls,p:x} of matched){seen.add(f.id);let sel=selected?.id==f.id;
+for(let {f,s:ls,p:x} of matched){seen.add(f.id);if(!map||!window.L)continue;let sel=selected?.id==f.id;
 let icon=L.divIcon({className:'',html:`<div class="planeicon${sel?' selected':''}"><span style="transform:rotate(${(x.heading||0)-90}deg)">✈</span></div>`,iconSize:sel?[46,46]:[34,34],iconAnchor:sel?[23,23]:[17,17]});
-let pop=`<b>${f.flight}</b> ${ls.kind=='landed'?'<span class="badge landed">LANDED</span>':''} ${f.origin||''} ${f.originCode||''}<br>Gate <b>${f.gate||'—'}</b> · ETA ${fmt(f.est||f.sched)}<br>${ls.kind=='landed'?'Landed '+fmt(ls.landAt)+' · auto-hides '+fmt(ls.hideAt):cd(f.est||f.sched)}<br>Alt ${x.alt??'—'} ft · ${Math.round(x.speed||0)} kt · ${Math.round(x.heading||0)}°<br>${freshTxt(x)} · ${x.source||''}`;
+let pop=`<b>${f.flight}</b> ${ls.kind=='landed'?'<span class="badge landed">LANDED</span>':''} ${f.origin||''} ${f.originCode||''}<br>Gate <b>${f.gate||'—'}</b> · ETA ${fmt(f.est||f.sched)} · ${distKm(x)} km from Changi<br>${ls.kind=='landed'?'Landed '+fmt(ls.landAt)+' · auto-hides '+fmt(ls.hideAt):cd(f.est||f.sched)}<br>Alt ${x.alt??'—'} ft · ${x.speed==null?'—':Math.round(x.speed)} kt · ${Math.round(x.heading||0)}°<br>${freshTxt(x)} · ${x.source||''}`;
 if(markers[f.id])markers[f.id].setLatLng([x.lat,x.lon]).setIcon(icon).setPopupContent(pop);else markers[f.id]=L.marker([x.lat,x.lon],{icon}).addTo(map).bindPopup(pop);
+markers[f.id].on('click',()=>{selected=f;drawSelected(false);let c=document.querySelector('#planes .card[data-id="'+CSS.escape(f.id)+'"]');if(c){c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('highlight');setTimeout(()=>c.classList.remove('highlight'),2500)}});
 markers[f.id]._base={...x,flight:f.flight,t:x.fixAt||((posData?new Date(posData.generatedAt).getTime():posAt)-(x.seen||0)*1000)}}
-for(let k in markers)if(!seen.has(k)){map.removeLayer(markers[k]);delete markers[k]}
+if(map)for(let k in markers)if(!seen.has(k)){map.removeLayer(markers[k]);delete markers[k]}
 $('#planes').innerHTML=live.map(({f,s:ls})=>{let x=posFor(f),eta=f.est||f.sched;
-return `<div class="card" data-id="${f.id}" title="Show ${f.flight} on map" tabindex="0"><span class="gate">${f.gate||'—'}</span><b>${f.flight}</b> ${ls.kind=='landed'?'<span class="badge landed">LANDED</span>':ls.delayed?'<span class="badge delayed">DELAYED · ON WAY</span>':'<span class="badge enroute">ON WAY TO T4</span>'}<br>${f.origin||''} ${f.originCode||''} · ${f.airline||''} ${f.aircraft||''}<br>${ls.kind=='landed'?`Landed ${fmt(ls.landAt)} · auto-disappears ${fmt(ls.hideAt)}`:`ETA ${fmt(eta)} · ${cd(eta)}`}<br>${x?`${freshTxt(x)} · Alt ${x.alt??'—'} ft · ${Math.round(x.speed||0)} kt`:'<span class="orange">No live position matched yet</span>'}${f.delay?` · delay ${Math.round(f.delay/60)}m`:''}<br>${fr24(f)}</div>`}).join('')
+return `<div class="card" data-id="${f.id}" title="Show ${f.flight} on map" tabindex="0"><span class="gate">${f.gate||'—'}</span><b>${f.flight}</b> ${ls.kind=='landed'?'<span class="badge landed">LANDED</span>':ls.delayed?'<span class="badge delayed">DELAYED · ON WAY</span>':'<span class="badge enroute">ON WAY TO T4</span>'}<br>${f.origin||''} ${f.originCode||''} · ${f.airline||''} ${f.aircraft||''}<br>${ls.kind=='landed'?`Landed ${fmt(ls.landAt)} · auto-disappears ${fmt(ls.hideAt)}`:ls.etaPassed?`ETA ${fmt(eta)} passed — awaiting landing confirmation`:`ETA ${fmt(eta)} · ${cd(eta)}`}<br>${x?`${freshTxt(x)} · Alt ${x.alt??'—'} ft · ${x.speed==null?'—':Math.round(x.speed)} kt`:ls.kind=='landed'?'<span class="muted">Landed — live position ended</span>':'<span class="orange">No live position matched yet — outside free receiver coverage or callsign not broadcast</span>'}${f.delay>60?` · delay ${Math.round(f.delay/60)}m`:''}<br>${fr24(f)}</div>`}).join('')
 ||'<p class="muted">No flights are on the way to Terminal 4 right now, and none landed in the last 30 minutes.</p>';
-if(selected)drawSelected(false);else if(matched.length)map.fitBounds([[1.3644,103.9915],...matched.map(x=>[x.p.lat,x.p.lon])],{padding:[35,35],maxZoom:9})}
-setInterval(()=>{for(let k in markers){let b=markers[k]._base;if(!b?.speed)continue;let dt=Math.min(600,(Date.now()-b.t)/1000),dist=b.speed*0.514444*dt,rad=(b.heading||0)*Math.PI/180;markers[k].setLatLng([b.lat+dist*Math.cos(rad)/111320,b.lon+dist*Math.sin(rad)/(111320*Math.cos(b.lat*Math.PI/180))])}},1000);
+summary();if(selected)drawSelected(false);else if(map&&matched.length&&!mapTouched&&!mapFitted){map.fitBounds([[1.3644,103.9915],...matched.map(x=>[x.p.lat,x.p.lon])],{padding:[35,35],maxZoom:9});mapFitted=true}}
+setInterval(()=>{for(let k in markers){let b=markers[k]._base;if(!b?.speed||b.speed<60)continue;let dt=Math.min(600,(Date.now()-b.t)/1000),dist=b.speed*0.514444*dt,rad=(b.heading||0)*Math.PI/180;markers[k].setLatLng([b.lat+dist*Math.cos(rad)/111320,b.lon+dist*Math.sin(rad)/(111320*Math.cos(b.lat*Math.PI/180))])}},1000);
 $('#maprefresh').onclick=refreshPos;
-if('serviceWorker'in navigator){let hadController=!!navigator.serviceWorker.controller,refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!refreshing){refreshing=true;location.reload()}});addEventListener('load',()=>setTimeout(()=>{navigator.serviceWorker.register('sw.js?v=6',{updateViaCache:'none'}).then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update()})}).catch(()=>{})},400))}
+if('serviceWorker'in navigator){let hadController=!!navigator.serviceWorker.controller,refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!refreshing){refreshing=true;location.reload()}});addEventListener('load',()=>setTimeout(()=>{navigator.serviceWorker.register('sw.js?v=7',{updateViaCache:'none'}).then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update()})}).catch(()=>{})},400))}
 </script></body></html>
