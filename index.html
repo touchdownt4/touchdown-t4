@@ -80,7 +80,7 @@ table.sheet input.apo{min-width:76px}table.sheet input.rem{min-width:110px}
 <div class="opspanel"><h3>Recent changes / event log</h3><div id="opslog"></div></div></div>
 <details class="opspanel sheetpanel" id="sheetpanel" open><summary>Deployment Sheet Generator · STA 0815–2145</summary>
 <div class="sheettools"><select id="sheetday" aria-label="Sheet day"><option value="0">Today</option><option value="1">Tomorrow</option></select><button id="sheetcopy">Copy for Google Sheets</button><button id="sheetcsv">Download CSV</button><span id="sheetcount" class="muted"></span><span id="sheettoast" class="green" role="status"></span></div>
-<p class="muted" style="margin:4px 0">STA / Flight / ETA / ATA / From / Gate auto-update from live board. Type NAME, APO ID and REMARKS — stored on this device only, never sent anywhere. Paste into Google Sheets after copying.</p>
+<p class="muted" style="margin:4px 0">STA / Flight / ETA / ATA / From / Gate auto-update from live board. REMARKS auto-fill from flight info (delay/early, gate, landing, aircraft, codeshare) — type to override, clear to restore auto. Type NAME and APO ID — stored on this device only, never sent anywhere. Paste into Google Sheets after copying.</p>
 <div class="sheetwrap"><table class="sheet"><thead><tr><th>S/N</th><th>NAME</th><th>APO ID (DOOR 4)</th><th>STA</th><th>ARRIVAL FLIGHT</th><th>ETA</th><th>ATA</th><th>FROM</th><th>GATE</th><th>REMARKS</th></tr></thead><tbody id="sheetbody"></tbody></table></div></details>
 <div class="tools"><input id="opsq" placeholder="Search flight / codeshare / origin / gate / airline"><select id="opsday"><option value="all">Today + Tomorrow</option><option value="0">Today</option><option value="1">Tomorrow</option></select><select id="opssort"><option value="eta">Sort: ETA</option><option value="sta">Sort: STA</option><option value="gate">Sort: Gate</option><option value="status">Sort: Status</option></select></div>
 <div class="tablewrap"><table class="ops"><thead><tr><th>Flight</th><th>Airline</th><th>Origin</th><th>Sched</th><th>Est</th><th>Actual</th><th>Delay</th><th>Gate</th><th>Aircraft</th><th>Status</th><th>Live position</th></tr></thead><tbody id="opstable"></tbody></table></div>
@@ -128,6 +128,16 @@ const sgtDayOf=t=>t?new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Singa
 function sheetRows(){let date=sgtDate(sheetDayOff);return flights.filter(f=>f.sched&&sgtDayOf(f.sched)==date&&hhmm(f.sched)>='0815'&&hhmm(f.sched)<='2145').sort((a,b)=>new Date(a.sched)-new Date(b.sched))}
 function sheetStore(){try{return JSON.parse(localStorage.t4_sheet||'{}')}catch(e){return{}}}
 function sheetKey(f){return sgtDayOf(f.sched)+'|'+f.flight+'|'+hhmm(f.sched)}
+function autoRemarks(f){let p=[],now=Date.now(),eta=new Date(f.est||f.sched).getTime(),landed=/landed|arrived|gate arrival/i.test(f.status||'')||!!(f.actual||f.landedAt);
+if(f.cancelled)p.push('Cancelled');else if(f.diverted)p.push('Diverted');
+else if(landed)p.push('Landed '+hhmm(f.landedAt||f.actual));
+if(!f.cancelled&&!f.diverted){let ref=f.actual||f.landedAt||f.est;if(ref&&f.sched){let d=Math.round((new Date(ref)-new Date(f.sched))/60000);if(d>=10)p.push('Delayed +'+d+'m');else if(d<=-10)p.push('Early '+(-d)+'m')}}
+if(!landed&&!f.cancelled&&!f.diverted&&liveState(f)?.kind=='enroute'&&(eta-now)<=15*60000&&(eta-now)>=-15*60000)p.push('Landing soon');
+let ch=changedIds[f.id]||'',gm=ch.match(/gate ([^,\s]+)→([^,\s]+)/);if(gm)p.push('Gate changed '+gm[1]+'→'+gm[2]);
+if(!f.gate&&!landed&&!f.cancelled&&!f.diverted&&(eta-now)<2*3600000)p.push('No gate yet');
+if((f.aircraft||'').trim())p.push(f.aircraft.trim());
+if(f.codeshares?.length)p.push('Codeshare '+f.codeshares.join(' '));
+return p.join(' · ')}
 function sheetRender(force){if(!toc)return;let body=$('#sheetbody');if(!body)return;
 if(!force&&sheetBoardGen===boardAt&&!sheetPending)return;
 if(body.contains(document.activeElement)&&document.activeElement.tagName=='INPUT'){sheetPending=true;return}
@@ -136,15 +146,15 @@ let store=sheetStore(),rows=sheetRows(),assigned=0;
 body.innerHTML=rows.map((f,i)=>{let v=store[sheetKey(f)]||{};if(v.name)assigned++;
 let landed=/landed|arrived|gate arrival/i.test(f.status||'')||!!f.actual,enr=liveState(f)?.kind=='enroute';
 let cls=landed?'landedrow':(!v.name?'unassigned':'');
-return '<tr class="'+cls+'"><td>'+(i+1)+'</td><td><input data-sheet="name" data-key="'+esc(sheetKey(f))+'" value="'+esc(v.name||'')+'" placeholder="Name" autocomplete="off"></td><td><input class="apo" data-sheet="apo" data-key="'+esc(sheetKey(f))+'" value="'+esc(v.apo||'')+'" placeholder="#N/A" autocomplete="off" inputmode="numeric"></td><td>'+hhmm(f.sched)+'</td><td><b>'+esc(f.flight)+'</b></td><td class="'+(enr?'etaen':'')+'">'+hhmm(f.est)+'</td><td>'+hhmm(f.actual||f.landedAt)+'</td><td>'+esc(f.originCode||'')+'</td><td>'+esc(f.gate||'')+'</td><td><input class="rem" data-sheet="remarks" data-key="'+esc(sheetKey(f))+'" value="'+esc(v.remarks||'')+'" placeholder="Remarks" autocomplete="off"></td></tr>'}).join('')||'<tr><td colspan="10">No flights STA 0815–2145 for this day in current board.</td></tr>';
+return '<tr class="'+cls+'"><td>'+(i+1)+'</td><td><input data-sheet="name" data-key="'+esc(sheetKey(f))+'" value="'+esc(v.name||'')+'" placeholder="Name" autocomplete="off"></td><td><input class="apo" data-sheet="apo" data-key="'+esc(sheetKey(f))+'" value="'+esc(v.apo||'')+'" placeholder="#N/A" autocomplete="off" inputmode="numeric"></td><td>'+hhmm(f.sched)+'</td><td><b>'+esc(f.flight)+'</b></td><td class="'+(enr?'etaen':'')+'">'+hhmm(f.est)+'</td><td>'+hhmm(f.actual||f.landedAt)+'</td><td>'+esc(f.originCode||'')+'</td><td>'+esc(f.gate||'')+'</td><td><input class="rem" data-sheet="remarks" data-key="'+esc(sheetKey(f))+'" value="'+esc(v.remarks||autoRemarks(f))+'" data-auto="'+esc(autoRemarks(f))+'" placeholder="Remarks (auto)" title="Auto-filled from flight info — type to override, clear to restore auto" autocomplete="off"></td></tr>'}).join('')||'<tr><td colspan="10">No flights STA 0815–2145 for this day in current board.</td></tr>';
 $('#sheetcount').textContent=rows.length+' flights · '+assigned+' assigned · '+(rows.length-assigned)+' unassigned · '+sgtDate(sheetDayOff)}
-function sheetData(){let store=sheetStore();return sheetRows().map((f,i)=>{let v=store[sheetKey(f)]||{};return[i+1,v.name||'',v.apo||'#N/A',hhmm(f.sched),f.flight,hhmm(f.est),hhmm(f.actual||f.landedAt),f.originCode||'',f.gate||'',v.remarks||'']})}
+function sheetData(){let store=sheetStore();return sheetRows().map((f,i)=>{let v=store[sheetKey(f)]||{};return[i+1,v.name||'',v.apo||'#N/A',hhmm(f.sched),f.flight,hhmm(f.est),hhmm(f.actual||f.landedAt),f.originCode||'',f.gate||'',v.remarks||autoRemarks(f)]})}
 const SHEET_HEAD=['S/N','NAME','APO ID (DOOR 4)','STA','ARRIVAL FLIGHT','ETA','ATA','FROM','GATE','REMARKS'];
 function sheetToast(m){let t=$('#sheettoast');t.textContent=m;setTimeout(()=>{if(t.textContent==m)t.textContent=''},4000)}
-document.addEventListener('input',e=>{let el=e.target.closest?.('[data-sheet]');if(!el)return;let store=sheetStore();store[el.dataset.key]=store[el.dataset.key]||{};store[el.dataset.key][el.dataset.sheet]=el.value;localStorage.t4_sheet=JSON.stringify(store);
+document.addEventListener('input',e=>{let el=e.target.closest?.('[data-sheet]');if(!el)return;let store=sheetStore();store[el.dataset.key]=store[el.dataset.key]||{};if(el.dataset.sheet=='remarks'&&el.value===el.dataset.auto)delete store[el.dataset.key].remarks;else store[el.dataset.key][el.dataset.sheet]=el.value;localStorage.t4_sheet=JSON.stringify(store);
 let rows=sheetRows(),assigned=rows.filter(f=>(store[sheetKey(f)]||{}).name).length;$('#sheetcount').textContent=rows.length+' flights · '+assigned+' assigned · '+(rows.length-assigned)+' unassigned · '+sgtDate(sheetDayOff);
 let tr=el.closest('tr');if(tr&&!tr.classList.contains('landedrow'))tr.classList.toggle('unassigned',!(store[el.dataset.key].name))});
-document.addEventListener('focusout',e=>{if(e.target.closest?.('[data-sheet]')&&sheetPending)setTimeout(()=>sheetRender(true),50)});
+document.addEventListener('focusout',e=>{let el=e.target.closest?.('[data-sheet]');if(el&&el.dataset.sheet=='remarks'&&!el.value)el.value=el.dataset.auto||'';if(el&&sheetPending)setTimeout(()=>sheetRender(true),50)});
 function opsRender(force){if(!toc||currentView!='toc')return;let now=Date.now();if(!force&&now-opsLast<5000)return;opsLast=now;
 let live=liveFlights(),en=live.filter(x=>x.s.kind=='enroute'),la=live.filter(x=>x.s.kind=='landed');
 let canc=flights.filter(f=>f.cancelled||f.diverted).length,matched=live.filter(x=>posFor(x.f)).length;
@@ -370,6 +380,6 @@ return `<div class="card" data-id="${f.id}" title="Show ${f.flight} on map" tabi
 summary();if(selected)drawSelected(false);else if(map&&matched.length&&!mapTouched&&!mapFitted){map.fitBounds([[1.3644,103.9915],...matched.map(x=>[x.p.lat,x.p.lon])],{padding:[35,35],maxZoom:9});mapFitted=true}}
 setInterval(()=>{for(let k in markers){let b=markers[k]._base;if(!b)continue;let age=(Date.now()-b.t)/1000;if(age>900){if(map)map.removeLayer(markers[k]);delete markers[k];continue}if(!b.speed||b.speed<60)continue;let cap=(distKm(b)<100||b.descending)?30:120,dt=Math.min(cap,age),dist=b.speed*0.514444*dt,rad=(b.heading||0)*Math.PI/180;markers[k].setLatLng([b.lat+dist*Math.cos(rad)/111320,b.lon+dist*Math.sin(rad)/(111320*Math.cos(b.lat*Math.PI/180))])}},1000);
 $('#maprefresh').onclick=refreshPos;
-if('serviceWorker'in navigator){let hadController=!!navigator.serviceWorker.controller,refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!refreshing){refreshing=true;location.reload()}});addEventListener('load',()=>setTimeout(()=>{navigator.serviceWorker.register('sw.js?v=12',{updateViaCache:'none'}).then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update()})}).catch(()=>{})},400))}
+if('serviceWorker'in navigator){let hadController=!!navigator.serviceWorker.controller,refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!refreshing){refreshing=true;location.reload()}});addEventListener('load',()=>setTimeout(()=>{navigator.serviceWorker.register('sw.js?v=13',{updateViaCache:'none'}).then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update()})}).catch(()=>{})},400))}
 schedulePosPoll();
 </script></body></html>
