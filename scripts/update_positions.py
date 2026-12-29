@@ -120,13 +120,16 @@ for f in targets:
         primary = [c for c in cs if re.match(r'^[A-Z]{3}\d', c)]
         missing += primary or list(cs)
 def lookup(cs):
-    try: return cs, get(f'https://api.adsb.lol/v2/callsign/{cs}', 15).get('ac', [])
-    except Exception: return cs, []
+    try: return cs, get(f'https://api.adsb.lol/v2/callsign/{cs}', 15).get('ac', []), None
+    except Exception as e: return cs, [], e
 if missing:
+    ok = 0
     with concurrent.futures.ThreadPoolExecutor(8) as ex:
-        for cs, acs in ex.map(lookup, sorted(set(missing))):
+        for cs, acs, err in ex.map(lookup, sorted(set(missing))):
+            if err is None: ok += 1
+            else: sources_failed.append(f'adsb.lol callsign {cs}: {err}')
             for a in acs: add(a.get('flight') or cs, adsb_ac(a, 'adsb.lol callsign'))
-    sources_ok.append('adsb.lol callsign')
+    if ok: sources_ok.append('adsb.lol callsign')
 
 # 5) adsb.fi direct callsign for still-unmatched (sequential, rate-limit friendly)
 import time
@@ -135,15 +138,17 @@ for f in targets:
     if not any(c in fixes for c in all_variants(f)):
         still += [c for c in all_variants(f) if re.match(r'^[A-Z]{3}\d', c)]
 deadline = now + datetime.timedelta(seconds=150)
+fi_ok = 0
 for cs in sorted(set(still)):
     if datetime.datetime.now(datetime.timezone.utc) > deadline: break
     try:
         for a in get(f'https://opendata.adsb.fi/api/v2/callsign/{cs}', 15).get('ac', []):
             add(a.get('flight') or cs, adsb_ac(a, 'adsb.fi callsign'))
+        fi_ok += 1
     except Exception as e:
         sources_failed.append(f'adsb.fi {cs}: {e}')
     time.sleep(1.1)
-if still: sources_ok.append('adsb.fi callsign')
+if fi_ok: sources_ok.append('adsb.fi callsign')
 
 # Dedupe per flight: freshest fix (lowest seen), prefer airborne
 out, matched_ids = [], set()
@@ -168,7 +173,9 @@ for f in targets:
     if eta and eta < now:
         reason = f"ETA already passed ({eta.strftime('%H:%M')}Z) — likely landed; board snapshot {board_age_min}m old, status not yet updated"
     else:
-        reason = 'No ADS-B fix in any source — outside free receiver coverage / callsign not broadcast yet'
+        reason = 'No ADS-B fix in responding sources — outside free receiver coverage / callsign not broadcast yet'
+        if sources_failed:
+            reason += f"; {len(sources_failed)} source check(s) failed (see sourcesFailed), so coverage is not proven absent"
     unmatched.append(dict(flight=f['flight'], eta=f.get('est'), status=f.get('status'), reason=reason))
 
 doc = dict(generatedAt=datetime.datetime.now(datetime.timezone.utc).isoformat(), source='Multi-source ADS-B matched to Terminal 4 arrivals',
