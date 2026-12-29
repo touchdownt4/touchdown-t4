@@ -14,6 +14,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SGT = datetime.timezone(datetime.timedelta(hours=8))
 UTC = datetime.timezone.utc
 CLI = "/opt/hatch/bin/flightaware"
+CALLS = {"airport-flights":0,"position":0,"weather":0,"rows":0}
+STATE = ROOT / "notes" / "refresh-state.json"
 
 
 def z(d):
@@ -28,8 +30,10 @@ def fetch(kind, start, end, pages):
             capture_output=True, text=True, timeout=300)
         if out.returncode != 0:
             raise SystemExit(f"flightaware {kind} failed: {out.stderr[:400]}")
+        CALLS["airport-flights"] += 1
         body = json.loads(out.stdout).get("body") or {}
         rows = body.get(kind.replace("-", "_")) or []
+        CALLS["rows"] += len(rows)
         if not (body.get("links") or {}).get("next"):
             return rows, True
         pages += 40  # window truncated: widen once, never save silently
@@ -69,14 +73,53 @@ def main():
     tomorrow_end = today + datetime.timedelta(hours=48)
     days = {today.date().isoformat(),
             (today + datetime.timedelta(days=1)).date().isoformat()}
-    arrivals, arr_ok = fetch("arrivals", today - datetime.timedelta(hours=12),
-                             now + datetime.timedelta(hours=2), 70)
-    scheduled, sch_ok = fetch("scheduled-arrivals",
-                              now - datetime.timedelta(hours=2), tomorrow_end, 85)
-    dep_rows, dep_ok = fetch("departures", today - datetime.timedelta(hours=12),
-                             now + datetime.timedelta(hours=2), 70)
-    sched_dep, sdep_ok = fetch("scheduled-departures",
-                               now - datetime.timedelta(hours=2), tomorrow_end, 85)
+    # Tiered refresh (CEO 2026-12-29: 10m too long for ETA/gate monitoring;
+    # full board every run hit FlightAware 429). FAST every run: arrivals
+    # near-term windows only (ETA/gate priority), merged over previous board
+    # for earlier-today + tomorrow. Departures ~15m, weather ~30m, full
+    # reconcile ~60m / day change. Target safe 5-minute cron.
+    try:
+        state = json.loads(STATE.read_text())
+    except Exception:
+        state = {}
+    def age_min(key):
+        t = parse(state.get(key))
+        return (now - t).total_seconds() / 60 if t else 9999
+    try:
+        prev_doc = json.loads((ROOT / "data.json").read_text())
+    except Exception:
+        prev_doc = {}
+    prev_days = {prev_doc.get("coverage", {}).get("today"),
+                 prev_doc.get("coverage", {}).get("tomorrow")}
+    full = age_min("fullAt") >= 55 or prev_days != days or not prev_doc.get("flights")
+    do_dep = full or age_min("depAt") >= 12
+    do_weather = full or age_min("weatherAt") >= 25
+    mode = "full" if full else ("medium" if do_dep else "fast")
+    if full:
+        arrivals, arr_ok = fetch("arrivals", today - datetime.timedelta(hours=12),
+                                 now + datetime.timedelta(hours=2), 70)
+        scheduled, sch_ok = fetch("scheduled-arrivals",
+                                  now - datetime.timedelta(hours=2), tomorrow_end, 85)
+    else:
+        arrivals, arr_ok = fetch("arrivals", now - datetime.timedelta(hours=3),
+                                 now + datetime.timedelta(hours=2), 30)
+        scheduled, sch_ok = fetch("scheduled-arrivals",
+                                  now - datetime.timedelta(hours=1),
+                                  now + datetime.timedelta(hours=7), 45)
+    if do_dep:
+        if full:
+            dep_rows, dep_ok = fetch("departures", today - datetime.timedelta(hours=12),
+                                     now + datetime.timedelta(hours=2), 70)
+            sched_dep, sdep_ok = fetch("scheduled-departures",
+                                       now - datetime.timedelta(hours=2), tomorrow_end, 85)
+        else:
+            dep_rows, dep_ok = fetch("departures", now - datetime.timedelta(hours=3),
+                                     now + datetime.timedelta(hours=2), 30)
+            sched_dep, sdep_ok = fetch("scheduled-departures",
+                                       now - datetime.timedelta(hours=1),
+                                       now + datetime.timedelta(hours=7), 45)
+    else:
+        dep_rows, sched_dep, dep_ok, sdep_ok = [], [], True, True
     by_id = {}
     # FlightAware sometimes leaves terminal blank for T4-only operators
     # (e.g. AK707, ID7157, VJ889, 8B141 on 2026-12-29) — include those,
@@ -148,12 +191,29 @@ def main():
             codeshares=r.get("codeshares_iata") or []))
     departures.sort(key=lambda f: f["sched"] or "")
 
+    if not full:
+        # Merge previous board: fresh near-term records win; earlier-today
+        # and tomorrow flights carry over until next full reconcile.
+        fresh_ids = {f["id"] for f in flights}
+        for pf in prev_doc.get("flights") or []:
+            if pf["id"] not in fresh_ids and ({sgt_date(pf.get(k)) for k in ("sched","est","actual","landedAt")} & days):
+                flights.append(pf)
+        flights.sort(key=lambda f: f["sched"] or "")
+    if not do_dep:
+        departures = [d for d in (prev_doc.get("departures") or [])
+                      if {sgt_date(d.get(k)) for k in ("sched","est","actual")} & days]
+    elif not full:
+        fresh_dep = {d["id"] for d in departures}
+        for pd_ in prev_doc.get("departures") or []:
+            if pd_["id"] not in fresh_dep and ({sgt_date(pd_.get(k)) for k in ("sched","est","actual")} & days):
+                departures.append(pd_)
+        departures.sort(key=lambda f: f["sched"] or "")
     # Supplement from TOC source sheet (CEO Fazil 2026-12-29): flights
     # FlightAware misses entirely (e.g. cancelled ID7147, MY385) are added
     # from the TOC sheet tabs with STA/From/Gate/Remarks, clearly sourced.
     SRC_SHEET = "1dBjcBIaKiRZ7HWKpKXNZnK_-EmykhV5_e8rD2Za5HNg"
     have = {(sgt_date(f["sched"]), f["flight"]) for f in flights}
-    for day in sorted(days):
+    for day in (sorted(days) if do_dep else []):
         dobj = datetime.date.fromisoformat(day)
         tab = dobj.strftime("%dth %b")
         try:
@@ -186,11 +246,15 @@ def main():
     # cap 15, spaced calls; stop on 429). Free ADS-B has no receiver
     # coverage far from Singapore, so this is what puts distant T4 flights
     # on the map honestly, with the fix timestamp carried through.
+    horizon = now + datetime.timedelta(hours=3)
     enroute = sorted([f for f in flights
                       if ("En Route" in f["status"] or f.get("departedAt"))
-                      and not f.get("landedAt")],
-                     key=lambda f: f["est"] or "")[:15]
+                      and not f.get("landedAt")
+                      and parse(f.get("est") or f.get("sched"))
+                      and parse(f.get("est") or f.get("sched")) <= horizon],
+                     key=lambda f: f["est"] or "")[:8]
     for f in enroute:
+        CALLS["position"] += 1
         out = subprocess.run([CLI, "position", f["id"]],
                              capture_output=True, text=True, timeout=60)
         if "429" in (out.stdout + out.stderr):
@@ -207,7 +271,7 @@ def main():
                             alt=(lp.get("altitude") or 0) * 100 or None,
                             speed=lp.get("groundspeed"), heading=lp.get("heading"),
                             fixAt=lp["timestamp"], source="FlightAware")
-        time.sleep(1)
+        time.sleep(0.5)
     if len(flights) < 50:
         raise SystemExit(f"refusing to overwrite board: only {len(flights)} T4 flights")
     # Last-good guard (Claude review): sharp count drop = partial fetch;
@@ -240,8 +304,11 @@ def main():
         raise
     except Exception:
         pass
-    weather = None
+    weather = prev_doc.get("weather") if not do_weather else None
     try:
+        if not do_weather:
+            raise RuntimeError("weather cached")
+        CALLS["weather"] += 2
         out = subprocess.run([CLI, "airport-weather", "WSSS"],
                              capture_output=True, text=True, timeout=60)
         obs = ((json.loads(out.stdout).get("body") or {}).get("observations") or [{}])[0]
@@ -258,14 +325,23 @@ def main():
                            delayColor=delays.get("color"),
                            delayReasons=delays.get("reasons") or [])
     except Exception as e:
-        print("weather unavailable:", e)
+        if do_weather:
+            print("weather unavailable:", e)
     doc = dict(weather=weather, generatedAt=datetime.datetime.now(UTC).isoformat().replace("+00:00", "Z"),
                source="FlightAware via TOUCHDOWN T4",
                coverage=dict(today=sorted(days)[0], tomorrow=sorted(days)[1],
                              arrivalsComplete=arr_ok, scheduledComplete=sch_ok,
-                             departuresComplete=dep_ok, scheduledDeparturesComplete=sdep_ok),
+                             departuresComplete=dep_ok, scheduledDeparturesComplete=sdep_ok, refreshMode=mode),
                flights=flights, departures=departures)
     (ROOT / "data.json").write_text(json.dumps(doc, separators=(",", ":")))
+    stamp = now.isoformat()
+    state["lastAt"] = stamp
+    if full: state["fullAt"] = stamp
+    if do_dep: state["depAt"] = stamp
+    if do_weather and weather: state["weatherAt"] = stamp
+    STATE.parent.mkdir(exist_ok=True)
+    STATE.write_text(json.dumps(state))
+    print(f"mode={mode} flightaware calls={CALLS} total={sum(v for k,v in CALLS.items() if k!='rows')}")
     enroute = [f["flight"] for f in flights if "En Route" in f["status"]]
     print(f"board {len(flights)} T4 flights {sorted(days)} complete arr={arr_ok} sch={sch_ok}")
     print("enroute", len(enroute), enroute)
