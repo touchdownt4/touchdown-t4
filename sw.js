@@ -1,7 +1,7 @@
-// TOUCHDOWN T4 service worker v19
+// TOUCHDOWN T4 service worker v20
 // HTML/index + JSON: network-first (fresh deploy shows immediately, cache is
 // offline fallback only). Static assets: stale-while-revalidate.
-const C = 'touchdown-t4-v19';
+const C = 'touchdown-t4-v20';
 const STATIC = ['manifest.webmanifest', 'icon.svg', 'logo.webp', 'apex-logo.webp', 'cover.webp'];
 
 self.addEventListener('install', e => {
