@@ -173,6 +173,24 @@ def main():
         time.sleep(1)
     if len(flights) < 50:
         raise SystemExit(f"refusing to overwrite board: only {len(flights)} T4 flights")
+    # Last-good guard (Claude review): sharp count drop = partial fetch;
+    # keep previous board, never blank-over-known gate/ETA.
+    try:
+        prev = json.loads((ROOT / "data.json").read_text())
+        prev_flights = prev.get("flights") or []
+        if len(prev_flights) >= 50 and len(flights) < 0.7 * len(prev_flights):
+            raise SystemExit(f"refusing partial board: {len(flights)} vs previous {len(prev_flights)}")
+        prev_by_id = {f["id"]: f for f in prev_flights}
+        for f in flights:
+            p = prev_by_id.get(f["id"]) or {}
+            if not f.get("gate") and p.get("gate"):
+                f["gate"] = p["gate"]
+            if not f.get("est") and p.get("est"):
+                f["est"] = p["est"]
+    except SystemExit:
+        raise
+    except Exception:
+        pass
     weather = None
     try:
         out = subprocess.run([CLI, "airport-weather", "WSSS"],
