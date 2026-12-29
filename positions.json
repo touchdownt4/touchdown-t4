@@ -1,28 +1,24 @@
 {
- "generatedAt": "2026-12-29T09:48:36.023403+00:00",
+ "generatedAt": "2026-12-29T09:56:31.465300+00:00",
  "source": "Multi-source ADS-B matched to Terminal 4 arrivals",
  "sourcesOk": [
-  "adsb.lol point",
   "adsb.lol callsign",
   "adsb.fi callsign"
  ],
  "sourcesFailed": [
+  "adsb.lol point: HTTP Error 429: Too Many Requests",
   "OpenSky: Remote end closed connection without response",
   "airplanes.live: HTTP Error 403: Forbidden",
-  "adsb.lol callsign ASA7805: HTTP Error 429: Too Many Requests",
-  "adsb.lol callsign KAL645: HTTP Error 429: Too Many Requests",
-  "adsb.lol callsign MGL5737: HTTP Error 429: Too Many Requests",
-  "adsb.lol callsign VJC889: HTTP Error 429: Too Many Requests",
-  "adsb.lol callsign VJC973: HTTP Error 429: Too Many Requests",
-  "adsb.lol callsign WJA6033: HTTP Error 429: Too Many Requests",
-  "adsb.lol callsign WLC4889: HTTP Error 429: Too Many Requests",
-  "adsb.lol callsign WLC4973: HTTP Error 429: Too Many Requests",
-  "adsb.fi AAL8901: HTTP Error 429: Too Many Requests",
-  "adsb.fi AAR9913: HTTP Error 429: Too Many Requests",
+  "adsb.lol callsign CPA657: HTTP Error 429: Too Many Requests",
+  "adsb.lol callsign DAL7821: HTTP Error 429: Too Many Requests",
   "adsb.fi AXM1725: HTTP Error 429: Too Many Requests",
-  "adsb.fi MGL5737: HTTP Error 429: Too Many Requests"
+  "adsb.fi KAL643: HTTP Error 429: Too Many Requests",
+  "adsb.fi KAL645: HTTP Error 429: Too Many Requests",
+  "adsb.fi VJC973: HTTP Error 429: Too Many Requests",
+  "adsb.fi WJA6031: HTTP Error 429: Too Many Requests",
+  "adsb.fi WLC4973: HTTP Error 429: Too Many Requests"
  ],
- "boardGeneratedAt": "2026-12-29T09:47:39.661136Z",
+ "boardGeneratedAt": "2026-12-29T09:55:42.703167Z",
  "boardAgeMin": 0,
  "center": [
   1.3644,
@@ -30,45 +26,64 @@
  ],
  "radiusNm": 250,
  "enrouteTotal": 13,
- "count": 4,
+ "count": 5,
  "positions": [
   {
    "flight": "AK717",
    "callsign": "AXM717",
    "gate": "G8",
-   "eta": "2026-12-29T10:00:00Z",
+   "eta": "2026-12-29T10:09:29Z",
    "sched": "2026-12-29T10:00:00Z",
    "origin": "Kuala Lumpur",
    "originCode": "KUL",
    "status": "En Route / On Time",
-   "lat": 0.783753,
-   "lon": 103.748158,
-   "alt": 7450,
-   "speed": 204.6,
-   "heading": 71.48,
-   "seen": 0.481,
+   "lat": 1.107431,
+   "lon": 103.891596,
+   "alt": 3100,
+   "speed": 177.4,
+   "heading": 23.24,
+   "seen": 0.122,
    "hex": "7505c0",
    "reg": "9M-XVC",
-   "source": "adsb.lol"
+   "source": "adsb.lol callsign"
   },
   {
    "flight": "OD807",
    "callsign": "MXD807",
    "gate": "G10",
-   "eta": "2026-12-29T10:20:00Z",
+   "eta": "2026-12-29T10:25:00Z",
    "sched": "2026-12-29T08:00:00Z",
    "origin": "Kuala Lumpur",
    "originCode": "KUL",
    "status": "En Route / On Time",
-   "lat": 1.522705,
-   "lon": 103.134295,
-   "alt": 21700,
-   "speed": 373.5,
-   "heading": 154.46,
-   "seen": 0.42,
+   "lat": 0.930817,
+   "lon": 103.422407,
+   "alt": 12625,
+   "speed": 273.6,
+   "heading": 217.87,
+   "seen": 25.515,
    "hex": "75056c",
    "reg": "9M-LDG",
-   "source": "adsb.lol"
+   "source": "adsb.lol callsign"
+  },
+  {
+   "flight": "VJ889",
+   "callsign": "VJC889",
+   "gate": "G11",
+   "eta": "2026-12-29T10:48:00Z",
+   "sched": "2026-12-29T10:15:00Z",
+   "origin": "Da Nang",
+   "originCode": "DAD",
+   "status": "En Route / On Time",
+   "lat": 3.701834,
+   "lon": 104.607791,
+   "alt": 36000,
+   "speed": 437.1,
+   "heading": 174.35,
+   "seen": 3.599,
+   "hex": "8881b1",
+   "reg": "VN-A535",
+   "source": "adsb.lol callsign"
   },
   {
    "flight": "KE641",
@@ -79,12 +94,12 @@
    "origin": "Seoul (Incheon)",
    "originCode": "ICN",
    "status": "En Route / On Time",
-   "lat": 25.313431,
-   "lon": 122.06619,
+   "lat": 24.206698,
+   "lon": 121.980994,
    "alt": 36000,
-   "speed": 512.3,
-   "heading": 181.9,
-   "seen": 0.329,
+   "speed": 486.6,
+   "heading": 196.72,
+   "seen": 6.654,
    "hex": "71bf75",
    "reg": "HL7775",
    "source": "adsb.lol callsign"
@@ -98,12 +113,12 @@
    "origin": "Shanghai",
    "originCode": "PVG",
    "status": "En Route / On Time",
-   "lat": 25.337402,
-   "lon": 120.023397,
-   "alt": 32100,
-   "speed": 415.6,
-   "heading": 216.98,
-   "seen": 0.89,
+   "lat": 24.696854,
+   "lon": 119.326681,
+   "alt": 31800,
+   "speed": 405.7,
+   "heading": 229.4,
+   "seen": 1.052,
    "hex": "782416",
    "reg": "B-32RS",
    "source": "adsb.lol callsign"
@@ -114,55 +129,49 @@
    "flight": "VJ973",
    "eta": "2026-12-29T12:00:00Z",
    "status": "En Route / Delayed",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 14 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 11 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
   },
   {
    "flight": "AK1725",
    "eta": "2026-12-29T11:17:14Z",
    "status": "En Route / Delayed",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 14 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
-  },
-  {
-   "flight": "VJ889",
-   "eta": "2026-12-29T10:40:00Z",
-   "status": "En Route / On Time",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 14 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 11 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
   },
   {
    "flight": "CX635",
    "eta": "2026-12-29T11:03:00Z",
    "status": "En Route / On Time",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 14 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 11 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
   },
   {
    "flight": "CX657",
    "eta": "2026-12-29T12:09:00Z",
    "status": "En Route / On Time",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 14 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 11 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
   },
   {
    "flight": "KE643",
    "eta": "2026-12-29T11:52:00Z",
    "status": "En Route / On Time",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 14 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 11 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
   },
   {
    "flight": "7C2641",
    "eta": "2026-12-29T14:56:00Z",
    "status": "En Route / On Time",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 14 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 11 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
   },
   {
    "flight": "7C2623",
    "eta": "2026-12-29T15:28:00Z",
    "status": "En Route / On Time",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 14 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 11 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
   },
   {
    "flight": "KE645",
    "eta": "2026-12-29T16:01:00Z",
    "status": "Taxiing / Left Gate",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 14 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 11 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
   }
  ]
 }
