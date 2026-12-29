@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refresh public data.json: Changi Terminal 4 arrivals, Today+Tomorrow (SGT).
+"""Refresh public data.json: Changi Terminal 4 arrivals + separate departures, Today+Tomorrow (SGT).
 
 Uses the managed FlightAware CLI (no API key). Same windows/mapping rules as
 the TOUCHDOWN T4 Space refresh: terminal_destination == "4" only, dedupe by
@@ -73,6 +73,10 @@ def main():
                              now + datetime.timedelta(hours=2), 70)
     scheduled, sch_ok = fetch("scheduled-arrivals",
                               now - datetime.timedelta(hours=2), tomorrow_end, 85)
+    dep_rows, dep_ok = fetch("departures", today - datetime.timedelta(hours=12),
+                             now + datetime.timedelta(hours=2), 70)
+    sched_dep, sdep_ok = fetch("scheduled-departures",
+                               now - datetime.timedelta(hours=2), tomorrow_end, 85)
     by_id = {}
     # FlightAware sometimes leaves terminal blank for T4-only operators
     # (e.g. AK707, ID7157, VJ889, 8B141 on 2026-12-29) — include those,
@@ -110,6 +114,39 @@ def main():
             aircraft=r.get("aircraft_type"), runway=r.get("actual_runway_on"), cancelled=cancelled,
             diverted=bool(r.get("diverted")), delay=r.get("arrival_delay"),
             codeshares=r.get("codeshares_iata") or []))
+
+    # Departures: separate array, never mixed into arrivals/TOC/sheet.
+    dep_by_id = {}
+    for r in sched_dep + dep_rows:  # departures record wins on dedupe
+        term = r.get("terminal_origin")
+        if term != "4" and not (not term and (r.get("operator_iata") or "") in T4_OPERATORS):
+            continue
+        key = r.get("fa_flight_id") or f"{r.get('ident_iata')}_{r.get('scheduled_out')}"
+        dep_by_id[key] = r
+    departures = []
+    for r in dep_by_id.values():
+        if not ({sgt_date(r.get("scheduled_out")), sgt_date(r.get("estimated_out")),
+                 sgt_date(r.get("actual_out")), sgt_date(r.get("actual_off"))} & days):
+            continue
+        dest = r.get("destination") or {}
+        status = r.get("status") or "Scheduled"
+        cancelled = bool(r.get("cancelled")) and "cancel" in status.lower()
+        if r.get("cancelled") and not cancelled:
+            status += " (cancellation unconfirmed)"
+        departures.append(dict(
+            id=r.get("fa_flight_id") or f"{r.get('ident_iata')}_{r.get('scheduled_out')}",
+            flight=r.get("ident_iata") or r.get("ident"),
+            callsign=r.get("ident"),
+            airline=r.get("operator_iata") or r.get("operator"),
+            dest=CITY.get(dest.get("code_iata")) or dest.get("city"),
+            destCode=dest.get("code_iata"),
+            sched=r.get("scheduled_out"), est=r.get("estimated_out"),
+            actual=r.get("actual_out"),
+            status=status, gate=r.get("gate_origin"),
+            aircraft=(r.get("aircraft_type") or "").strip() or None,
+            cancelled=cancelled, delay=r.get("departure_delay"),
+            codeshares=r.get("codeshares_iata") or []))
+    departures.sort(key=lambda f: f["sched"] or "")
 
     # Supplement from TOC source sheet (CEO Fazil 2026-12-29): flights
     # FlightAware misses entirely (e.g. cancelled ID7147, MY385) are added
@@ -180,6 +217,18 @@ def main():
         prev_flights = prev.get("flights") or []
         if len(prev_flights) >= 50 and len(flights) < 0.7 * len(prev_flights):
             raise SystemExit(f"refusing partial board: {len(flights)} vs previous {len(prev_flights)}")
+        prev_dep = prev.get("departures") or []
+        if len(prev_dep) >= 50 and len(departures) < 0.7 * len(prev_dep):
+            print(f"departures partial ({len(departures)} new); keeping previous {len(prev_dep)}")
+            departures = prev_dep
+        else:
+            pd = {f["id"]: f for f in prev_dep}
+            for f in departures:
+                p = pd.get(f["id"]) or {}
+                if not f.get("gate") and p.get("gate"):
+                    f["gate"] = p["gate"]
+                if not f.get("est") and p.get("est"):
+                    f["est"] = p["est"]
         prev_by_id = {f["id"]: f for f in prev_flights}
         for f in flights:
             p = prev_by_id.get(f["id"]) or {}
@@ -213,12 +262,16 @@ def main():
     doc = dict(weather=weather, generatedAt=datetime.datetime.now(UTC).isoformat().replace("+00:00", "Z"),
                source="FlightAware via TOUCHDOWN T4",
                coverage=dict(today=sorted(days)[0], tomorrow=sorted(days)[1],
-                             arrivalsComplete=arr_ok, scheduledComplete=sch_ok),
-               flights=flights)
+                             arrivalsComplete=arr_ok, scheduledComplete=sch_ok,
+                             departuresComplete=dep_ok, scheduledDeparturesComplete=sdep_ok),
+               flights=flights, departures=departures)
     (ROOT / "data.json").write_text(json.dumps(doc, separators=(",", ":")))
     enroute = [f["flight"] for f in flights if "En Route" in f["status"]]
     print(f"board {len(flights)} T4 flights {sorted(days)} complete arr={arr_ok} sch={sch_ok}")
     print("enroute", len(enroute), enroute)
+    for day in sorted(days):
+        print("departures", day, sum(1 for f in departures if sgt_date(f["sched"]) == day))
+    print(f"departures total {len(departures)} complete dep={dep_ok} sdep={sdep_ok}")
 
 
 if __name__ == "__main__":
