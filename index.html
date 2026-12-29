@@ -311,11 +311,12 @@ $('#changes').innerHTML=recentChanges.length?'<b>Recent changes:</b> '+recentCha
 opsRender();if(toc){let w=flights.filter(f=>new Date(f.est||f.sched)>Date.now()-3600e3).sort((x,y)=>new Date(x.est||x.sched)-new Date(y.est||y.sched));
 $('#walllist').innerHTML=w.map(f=>card(f,1)).join('')}if(!$('#mapv').classList.contains('hide'))planes()}
 let loadBusy=false,loadFails=0,boardAt=null,boardWeather=null,currentView='board';
+const WORKER_API='https://touchdown-t4-api.apexcitystudios-official.workers.dev';
 function boardAgeMin(){return boardAt?(Date.now()-new Date(boardAt))/60000:null}
 function boardStale(){let a=boardAgeMin();return a!=null&&a>20}
 function updateStale(){let st=boardStale(),b=$('#stalebanner');document.body.classList.toggle('stale',st);
 if(st){b.textContent='⚠ STALE BOARD — flight data is '+Math.round(boardAgeMin())+' minutes old. Gates and ETAs below may have changed; change alerts paused until fresh data arrives.';b.classList.remove('hide')}else b.classList.add('hide')}
-async function load(){if(loadBusy)return;loadBusy=true;try{let d=await fetchJson('data.json?t='+Date.now(),8000);if(!Array.isArray(d.flights)||!d.flights.length)throw new Error('empty');
+async function load(){if(loadBusy)return;loadBusy=true;try{let cands=await Promise.allSettled([fetchJson(WORKER_API+'/board?t='+Date.now(),8000),fetchJson('data.json?t='+Date.now(),8000)]);let d=cands.filter(x=>x.status=='fulfilled'&&Array.isArray(x.value?.flights)&&x.value.flights.length).map(x=>x.value).sort((a,b)=>(Date.parse(b.generatedAt)||0)-(Date.parse(a.generatedAt)||0))[0];if(!d)throw new Error('empty');
 loadFails=0;if(boardAt&&d.generatedAt&&new Date(d.generatedAt)<=new Date(boardAt)&&flights.length){updateStale();render();return}
 flights=d.flights;departures=Array.isArray(d.departures)?d.departures:[];boardAt=d.generatedAt;boardWeather=d.weather||null;
 let age=Math.round((Date.now()-new Date(d.generatedAt))/60000);$('#sync').textContent='Data synced '+fmtDate(d.generatedAt)+' '+fmt(d.generatedAt)+' SGT'+(age>20?' · STALE '+age+'m — gate/ETA may have changed':'')+' · '+flights.length+' arrivals · '+departures.length+' departures'+(d.coverage?' · '+d.coverage.today+' + '+d.coverage.tomorrow:'');
@@ -442,9 +443,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now(
 async function refreshPos(){if(posBusy)return;posBusy=true;lastPosFetch=Date.now();
 try{
 let {list,mapCs}=enrouteCallsigns();
-let [live,backup]=await Promise.allSettled([
+let [live,...backupCands]=await Promise.allSettled([
  list.length?fetchJson(POS_API+'?callsigns='+encodeURIComponent(list.join(',')),15000):Promise.resolve(null),
+ fetchJson(WORKER_API+'/backup-positions?t='+Date.now()),
  fetchJson('positions.json?t='+Date.now())]);
+let backup={status:'rejected'};for(let c of backupCands)if(c.status=='fulfilled'&&Array.isArray(c.value?.positions)&&(backup.status!='fulfilled'||(Date.parse(c.value.generatedAt)||0)>(Date.parse(backup.value.generatedAt)||0)))backup=c;
 let byFlight={};
 let addPos=(f,p,genAt,src)=>{if(!f||!isFinite(p.lat)||!isFinite(p.lon)||Math.abs(p.lat)>90||Math.abs(p.lon)>180)return;
 let dLat=(p.lat-1.3644)*Math.PI/180,dLon=(p.lon-103.9915)*Math.PI/180,dist=12742*Math.asin(Math.sqrt(Math.sin(dLat/2)**2+Math.cos(1.3644*Math.PI/180)*Math.cos(p.lat*Math.PI/180)*Math.sin(dLon/2)**2));if(dist>3500)return;
@@ -484,7 +487,7 @@ return `<div class="card" data-id="${esc(f.id)}" title="Show ${esc(f.flight||'')
 summary();if(selected)drawSelected(false);else if(map&&matched.length&&!mapTouched&&!mapFitted){map.fitBounds([[1.3644,103.9915],...matched.map(x=>[x.p.lat,x.p.lon])],{padding:[35,35],maxZoom:9});mapFitted=true}}
 setInterval(()=>{for(let k in markers){let b=markers[k]._base;if(!b)continue;let age=(Date.now()-b.t)/1000;if(age>900){if(map)map.removeLayer(markers[k]);delete markers[k];continue}if(!b.speed||b.speed<60)continue;let cap=(distKm(b)<100||b.descending)?30:120,dt=Math.min(cap,age),dist=b.speed*0.514444*dt,rad=(b.heading||0)*Math.PI/180;markers[k].setLatLng([b.lat+dist*Math.cos(rad)/111320,b.lon+dist*Math.sin(rad)/(111320*Math.cos(b.lat*Math.PI/180))])}},1000);
 $('#maprefresh').onclick=refreshPos;
-if('serviceWorker'in navigator){let hadController=!!navigator.serviceWorker.controller,refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!refreshing){refreshing=true;location.reload()}});addEventListener('load',()=>setTimeout(()=>{navigator.serviceWorker.register('sw.js?v=28',{updateViaCache:'none'}).then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update()})}).catch(()=>{})},400))}
+if('serviceWorker'in navigator){let hadController=!!navigator.serviceWorker.controller,refreshing=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController&&!refreshing){refreshing=true;location.reload()}});addEventListener('load',()=>setTimeout(()=>{navigator.serviceWorker.register('sw.js?v=29',{updateViaCache:'none'}).then(reg=>{reg.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update()})}).catch(()=>{})},400))}
 schedulePosPoll();
 
 // Hide/unhide every section: accessible toggles, persisted.

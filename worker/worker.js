@@ -1,11 +1,42 @@
-// Cloudflare Worker: realtime ADS-B matching for TOUCHDOWN T4 (no secret needed).
+// Cloudflare Worker: realtime ADS-B matching + board hosting for TOUCHDOWN T4.
+// Board hosting needs KV binding BOARD_KV and secret UPDATE_TOKEN (POST /update).
 // Sources, freshest fix wins per callsign:
 //  1) adsb.lol point 250nm around Changi   2) OpenSky bbox around Singapore
 //  3) adsb.lol per-callsign (still unmatched)  4) adsb.fi per-callsign (still unmatched)
 // Bulk feeds first so per-callsign lookups stay inside the Workers free
 // subrequest budget (~50/request); unmatched-only lookups match more flights
 // per subrequest than querying every callsign on every source.
-const CORS = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=10' };
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, X-Update-Token', 'Content-Type': 'application/json',
+  'Cache-Control': 'public, max-age=10' };
+const MAX_UPDATE_BYTES = 2_000_000; // board ~120KB today; hard cap stops abuse/accidents
+function json(obj, status = 200, cache = 'no-store') {
+  return new Response(JSON.stringify(obj), { status, headers: { ...CORS, 'Cache-Control': cache } });
+}
+async function tokenOk(given, expected) {
+  if (!given || !expected) return false;
+  const enc = new TextEncoder();
+  const [a, b] = await Promise.all([crypto.subtle.digest('SHA-256', enc.encode(given)),
+    crypto.subtle.digest('SHA-256', enc.encode(expected))]);
+  const x = new Uint8Array(a), y = new Uint8Array(b);
+  let diff = 0;
+  for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
+  return diff === 0;
+}
+function validStamp(v) {
+  const t = Date.parse(v || '');
+  return Number.isFinite(t) && t <= Date.now() + 10 * 60_000 && t >= Date.now() - 7 * 86400_000;
+}
+function validBoard(b) {
+  return b && typeof b === 'object' && !Array.isArray(b) && validStamp(b.generatedAt) &&
+    Array.isArray(b.flights) && b.flights.length >= 50 && b.flights.length <= 500 &&
+    (b.departures === undefined || (Array.isArray(b.departures) && b.departures.length <= 500));
+}
+function validPositions(p) {
+  return p && typeof p === 'object' && !Array.isArray(p) && validStamp(p.generatedAt) &&
+    Array.isArray(p.positions) && p.positions.length <= 200 &&
+    Number.isFinite(p.enrouteTotal) && p.enrouteTotal >= 0 && p.enrouteTotal <= 200;
+}
 const CHANGI = [1.3644, 103.9915];
 const MAX_SUBREQUESTS = 48; // stay under free-plan limit incl. the 2 bulk feeds
 const MAX_SEEN_S = 1800;    // fix older than 30m is not live; drop it
@@ -51,6 +82,49 @@ function adsbFix(a, source) {
 export default {
   async fetch(req, env) {
     const u = new URL(req.url);
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    // Board hosting: cron publishes here instead of pushing GitHub every run
+    // (connector push needs fresh approval each time). Site picks freshest of
+    // Worker /board vs static data.json, so either source can lag safely.
+    if (u.pathname === '/board' || u.pathname === '/backup-positions') {
+      if (req.method !== 'GET') return json({ error: 'method not allowed' }, 405);
+      if (!env.BOARD_KV) return json({ error: 'BOARD_KV binding missing' }, 503);
+      const key = u.pathname === '/board' ? 'board' : 'backup-positions';
+      const val = await env.BOARD_KV.get(key);
+      if (!val) return json({ error: 'not published yet' }, 404);
+      return new Response(val, { headers: { ...CORS, 'Cache-Control': 'public, max-age=5' } });
+    }
+    if (u.pathname === '/update') {
+      if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+      if (!env.BOARD_KV || !env.UPDATE_TOKEN) return json({ error: 'board hosting not configured' }, 503);
+      if (!(await tokenOk(req.headers.get('x-update-token'), env.UPDATE_TOKEN)))
+        return json({ error: 'unauthorized' }, 401);
+      const len = Number(req.headers.get('content-length') || 0);
+      if (len > MAX_UPDATE_BYTES) return json({ error: 'payload too large' }, 413);
+      const text = await req.text();
+      if (new TextEncoder().encode(text).length > MAX_UPDATE_BYTES)
+        return json({ error: 'payload too large' }, 413);
+      let payload;
+      try { payload = JSON.parse(text); } catch { return json({ error: 'invalid json' }, 400); }
+      if (!validBoard(payload?.board)) return json({ error: 'invalid board' }, 400);
+      if (!validPositions(payload?.positions)) return json({ error: 'invalid positions' }, 400);
+      // Refuse older board overwriting newer (stale cron / retry safety).
+      const existing = await env.BOARD_KV.get('board');
+      if (existing) {
+        try {
+          const oldAt = Date.parse(JSON.parse(existing).generatedAt || '');
+          if (Number.isFinite(oldAt) && Date.parse(payload.board.generatedAt) < oldAt)
+            return json({ error: 'stale board refused', existingGeneratedAt: new Date(oldAt).toISOString() }, 409);
+        } catch { /* corrupt stored value: overwrite below */ }
+      }
+      await env.BOARD_KV.put('board', JSON.stringify(payload.board));
+      await env.BOARD_KV.put('backup-positions', JSON.stringify(payload.positions));
+      return json({ ok: true, boardGeneratedAt: payload.board.generatedAt,
+        flights: payload.board.flights.length,
+        departures: Array.isArray(payload.board.departures) ? payload.board.departures.length : 0,
+        positionsGeneratedAt: payload.positions.generatedAt,
+        positions: payload.positions.positions.length });
+    }
     if (u.pathname === '/positions') {
       // Edge cache 10s keyed by sorted callsigns: many phones share one
       // upstream fan-out instead of each triggering up to ~42 subrequests.
