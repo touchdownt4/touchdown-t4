@@ -10,7 +10,11 @@ MAP = {'5J':'CEB','7C':'JJA','AQ':'JYH','KE':'KAL','CX':'CPA','HO':'DKH','HU':'C
  'SL':'TLM','GJ':'CDC','NX':'AMU','PN':'CHB','9G':'SPQ','KR':'KME','OM':'MGL',
  'W2':'WLC','EK':'UAE','AA':'AAL','QR':'QTR','GF':'GFA','MU':'CES','SQ':'SIA','TR':'TGW',
  'MH':'MAS','GA':'GIA','JT':'LNI','QZ':'AWQ','D7':'XAX','TZ':'SCO','3K':'JSA','VN':'HVN',
- 'TG':'THA','PR':'PAL','BI':'RBA','UK':'VTI','AI':'AIC','6E':'IGO','EY':'ETD','TK':'THY'}
+ 'TG':'THA','PR':'PAL','BI':'RBA','UK':'VTI','AI':'AIC','6E':'IGO','EY':'ETD','TK':'THY',
+ 'AS':'ASA','AY':'FIN','BA':'BAW','DL':'DAL','FJ':'FJI','OZ':'AAR','UL':'ALK','WS':'WJA',
+ 'ZE':'ESR','TW':'TWB','LJ':'JNA','BX':'ABL','RS':'ASV','RF':'EOK','YP':'APZ','3U':'CSC',
+ 'ZH':'CSZ','MF':'CXA','CZ':'CSN','CA':'CCA','FM':'CSH','SC':'CDG','GS':'GCR','KY':'KNA',
+ '8L':'LKE','JD':'CBJ','8G':'DTL','W2':'WLC','9G':'SPQ'}
 ICAO = set(MAP.values())
 now = datetime.datetime.now(datetime.timezone.utc)
 
@@ -42,12 +46,16 @@ board_age_min = round((now - parse(data.get('generatedAt'))).total_seconds() / 6
 targets, want = [], {}
 for f in data['flights']:
     if f.get('cancelled') or f.get('diverted'): continue
-    eta, st = parse(f.get('est')), (f.get('status') or '')
-    enroute = 'En Route' in st or st == 'Delayed'
-    if not eta or not enroute: continue
-    if not (-2 * 3600 < (eta - now).total_seconds() < 12 * 3600): continue
+    eta, st = parse(f.get('est') or f.get('sched')), (f.get('status') or '')
+    # 'Delayed' alone = not yet departed (verified VJ811 2026-12-29); a flight
+    # is live only if FlightAware says En Route or it actually departed.
+    enroute = 'En Route' in st or bool(f.get('departedAt'))
+    if not eta or not enroute or f.get('landedAt'): continue
+    if not (-45 * 60 < (eta - now).total_seconds() < 12 * 3600): continue
     targets.append(f)
-    for cs in variants(f['flight']) | set().union(*[variants(c) for c in f.get('codeshares') or []]):
+    cs_all = variants(f['flight']) | set().union(*[variants(c) for c in f.get('codeshares') or []])
+    if f.get('callsign'): cs_all.add(norm_callsign(f['callsign']))
+    for cs in cs_all:
         want.setdefault(cs, []).append(f)
 
 def get(url, timeout=25):
@@ -56,10 +64,17 @@ def get(url, timeout=25):
 
 # Collect candidate aircraft: dict callsign -> list of fixes
 fixes, sources_ok, sources_failed = {}, [], []
+import math
 def add(cs, fix):
     cs = norm_callsign(cs)
-    if cs in want and fix.get('lat') is not None and fix.get('lon') is not None:
-        fixes.setdefault(cs, []).append(fix)
+    if cs not in want or fix.get('lat') is None or fix.get('lon') is None: return
+    if fix.get('seen') is None or fix['seen'] > 1800: return  # unknown/old fix is not live
+    # Reject wrong-leg same-callsign fixes far from Changi (>~3500km).
+    dlat, dlon = math.radians(fix['lat'] - CENTER[0]), math.radians(fix['lon'] - CENTER[1])
+    dist = 6371 * 2 * math.asin(math.sqrt(math.sin(dlat/2)**2 +
+        math.cos(math.radians(CENTER[0])) * math.cos(math.radians(fix['lat'])) * math.sin(dlon/2)**2))
+    if dist > 3500: return
+    fixes.setdefault(cs, []).append(fix)
 
 def adsb_ac(a, source):
     return dict(lat=a.get('lat'), lon=a.get('lon'), alt=a.get('alt_baro') if isinstance(a.get('alt_baro'), (int, float)) else None,
@@ -75,10 +90,10 @@ except Exception as e: sources_failed.append(f'adsb.lol point: {e}')
 
 # 2) OpenSky states, wide bbox around Singapore (covers far en-route origins side)
 try:
-    d = get('https://opensky-network.org/api/states/all?lamin=-8&lomin=92&lamax=28&lomax=118')
+    d = get('https://opensky-network.org/api/states/all?lamin=-10&lomin=90&lamax=42&lomax=142')
     for s in d.get('states') or []:
         # icao24,callsign,country,time_pos,last_contact,lon,lat,baro_alt,on_ground,vel m/s,track
-        if s[6] is None or s[5] is None: continue
+        if s[6] is None or s[5] is None or s[8]: continue  # on_ground: not en-route
         seen = max(0, now.timestamp() - s[3]) if s[3] else None
         add(s[1], dict(lat=s[6], lon=s[5], alt=round(s[7] * 3.28084) if s[7] else None,
                        speed=round(s[9] * 1.94384, 1) if s[9] else None, heading=s[10],
@@ -94,9 +109,13 @@ try:
 except Exception as e: sources_failed.append(f'airplanes.live: {e}')
 
 # 4) adsb.lol direct callsign for still-unmatched targets (primary ICAO callsign only)
+def all_variants(f):
+    out = variants(f['flight']) | set().union(*[variants(c) for c in f.get('codeshares') or []])
+    if f.get('callsign'): out.add(norm_callsign(f['callsign']))
+    return out
 missing = []
 for f in targets:
-    cs = variants(f['flight'])
+    cs = all_variants(f)
     if not any(c in fixes for c in cs):
         primary = [c for c in cs if re.match(r'^[A-Z]{3}\d', c)]
         missing += primary or list(cs)
@@ -113,9 +132,11 @@ if missing:
 import time
 still = []
 for f in targets:
-    if not any(c in fixes for c in variants(f['flight'])):
-        still += [c for c in variants(f['flight']) if re.match(r'^[A-Z]{3}\d', c)]
+    if not any(c in fixes for c in all_variants(f)):
+        still += [c for c in all_variants(f) if re.match(r'^[A-Z]{3}\d', c)]
+deadline = now + datetime.timedelta(seconds=150)
 for cs in sorted(set(still)):
+    if datetime.datetime.now(datetime.timezone.utc) > deadline: break
     try:
         for a in get(f'https://opendata.adsb.fi/api/v2/callsign/{cs}', 15).get('ac', []):
             add(a.get('flight') or cs, adsb_ac(a, 'adsb.fi callsign'))
@@ -128,7 +149,7 @@ if still: sources_ok.append('adsb.fi callsign')
 out, matched_ids = [], set()
 for f in sorted(targets, key=lambda x: x.get('est') or ''):
     cands = []
-    for cs in variants(f['flight']) | set().union(*[variants(c) for c in f.get('codeshares') or []]):
+    for cs in all_variants(f):
         cands += [(cs, fix) for fix in fixes.get(cs, [])]
     if not cands: continue
     cs, fix = min(cands, key=lambda x: (x[1]['seen'] if x[1]['seen'] is not None else 9e9))
@@ -150,7 +171,7 @@ for f in targets:
         reason = 'No ADS-B fix in any source — outside free receiver coverage / callsign not broadcast yet'
     unmatched.append(dict(flight=f['flight'], eta=f.get('est'), status=f.get('status'), reason=reason))
 
-doc = dict(generatedAt=now.isoformat(), source='Multi-source ADS-B matched to Terminal 4 arrivals',
+doc = dict(generatedAt=datetime.datetime.now(datetime.timezone.utc).isoformat(), source='Multi-source ADS-B matched to Terminal 4 arrivals',
            sourcesOk=sources_ok, sourcesFailed=sources_failed, boardGeneratedAt=data.get('generatedAt'),
            boardAgeMin=board_age_min, center=list(CENTER), radiusNm=250,
            enrouteTotal=len(targets), count=len(out), positions=out, unmatched=unmatched)

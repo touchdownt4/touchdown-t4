@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+"""Refresh public data.json: Changi Terminal 4 arrivals, Today+Tomorrow (SGT).
+
+Uses the managed FlightAware CLI (no API key). Same windows/mapping rules as
+the TOUCHDOWN T4 Space refresh: terminal_destination == "4" only, dedupe by
+fa_flight_id preferring arrivals, keep sched/est/actual SGT date in
+{Today, Tomorrow} (midnight spillover both ways), cancelled only when the
+flag and status text agree. Refuses to overwrite a good board with an
+empty/truncated one. Run: python3 scripts/refresh_board.py
+"""
+import datetime, json, pathlib, subprocess, sys, time
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SGT = datetime.timezone(datetime.timedelta(hours=8))
+UTC = datetime.timezone.utc
+CLI = "/opt/hatch/bin/flightaware"
+
+
+def z(d):
+    return d.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def fetch(kind, start, end, pages):
+    for attempt in range(2):
+        out = subprocess.run(
+            [CLI, "airport-flights", "WSSS", kind, "--start", z(start),
+             "--end", z(end), "--max-pages", str(pages)],
+            capture_output=True, text=True, timeout=300)
+        if out.returncode != 0:
+            raise SystemExit(f"flightaware {kind} failed: {out.stderr[:400]}")
+        body = json.loads(out.stdout).get("body") or {}
+        rows = body.get(kind.replace("-", "_")) or []
+        if not (body.get("links") or {}).get("next"):
+            return rows, True
+        pages += 40  # window truncated: widen once, never save silently
+    return rows, False
+
+
+def parse(t):
+    try:
+        return datetime.datetime.fromisoformat((t or "").replace("Z", "+00:00"))
+    except Exception:
+        return None
+
+
+def sgt_date(t):
+    d = parse(t)
+    return d.astimezone(SGT).date().isoformat() if d else None
+
+
+# People search by city, not airport district (mirrors Space ORIGIN_CITY).
+CITY = {"KUL": "Kuala Lumpur", "CGK": "Jakarta", "MNL": "Manila",
+        "DPS": "Bali (Denpasar)", "DMK": "Bangkok", "BKK": "Bangkok",
+        "PEN": "Penang", "SGN": "Ho Chi Minh City", "HAN": "Hanoi",
+        "HKG": "Hong Kong", "ICN": "Seoul (Incheon)", "NRT": "Tokyo (Narita)",
+        "HND": "Tokyo (Haneda)", "PVG": "Shanghai", "PEK": "Beijing",
+        "PKX": "Beijing", "CAN": "Guangzhou", "SZX": "Shenzhen",
+        "TPE": "Taipei", "SUB": "Surabaya", "KNO": "Medan", "BTH": "Batam",
+        "JHB": "Johor Bahru", "LGK": "Langkawi", "KCH": "Kuching",
+        "BKI": "Kota Kinabalu", "PQC": "Phu Quoc", "CXR": "Nha Trang",
+        "DAD": "Da Nang", "HAK": "Haikou", "WNZ": "Wenzhou", "CEB": "Cebu",
+        "CRK": "Clark (Angeles)", "ILO": "Iloilo", "DVO": "Davao",
+        "SZB": "Kuala Lumpur (Subang)"}
+
+
+def main():
+    now = datetime.datetime.now(SGT)
+    today = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    tomorrow_end = today + datetime.timedelta(hours=48)
+    days = {today.date().isoformat(),
+            (today + datetime.timedelta(days=1)).date().isoformat()}
+    arrivals, arr_ok = fetch("arrivals", today - datetime.timedelta(hours=12),
+                             now + datetime.timedelta(hours=2), 70)
+    scheduled, sch_ok = fetch("scheduled-arrivals",
+                              now - datetime.timedelta(hours=2), tomorrow_end, 85)
+    by_id = {}
+    for r in scheduled + arrivals:  # arrivals record wins on dedupe
+        if r.get("terminal_destination") != "4":
+            continue
+        key = r.get("fa_flight_id") or f"{r.get('ident_iata')}_{r.get('scheduled_in')}"
+        by_id[key] = r
+    flights = []
+    for r in by_id.values():
+        if not ({sgt_date(r.get("scheduled_in")), sgt_date(r.get("estimated_in")),
+                 sgt_date(r.get("actual_in")), sgt_date(r.get("actual_on"))} & days):
+            continue
+        o = r.get("origin") or {}
+        status = r.get("status") or "Scheduled"
+        cancelled = bool(r.get("cancelled")) and "cancel" in status.lower()
+        if r.get("cancelled") and not cancelled:
+            status += " (cancellation unconfirmed)"
+        flights.append(dict(
+            id=r.get("fa_flight_id") or f"{r.get('ident_iata')}_{r.get('scheduled_in')}",
+            flight=r.get("ident_iata") or r.get("ident"),
+            callsign=r.get("ident"),  # ICAO broadcast callsign, e.g. CPA691
+            airline=r.get("operator_iata") or r.get("operator"),
+            origin=CITY.get(o.get("code_iata")) or o.get("city"),
+            originCode=o.get("code_iata"),
+            sched=r.get("scheduled_in"), est=r.get("estimated_in"),
+            actual=r.get("actual_in") or r.get("actual_on"),
+            landedAt=r.get("actual_on"),
+            departedAt=r.get("actual_out") or r.get("actual_off"),
+            status=status, gate=r.get("gate_destination"),
+            aircraft=r.get("aircraft_type"), runway=r.get("actual_runway_on"), cancelled=cancelled,
+            diverted=bool(r.get("diverted")), delay=r.get("arrival_delay"),
+            codeshares=r.get("codeshares_iata") or []))
+    flights.sort(key=lambda f: f["sched"] or "")
+    # Real FlightAware positions for en-route flights (nearest ETA first,
+    # cap 15, spaced calls; stop on 429). Free ADS-B has no receiver
+    # coverage far from Singapore, so this is what puts distant T4 flights
+    # on the map honestly, with the fix timestamp carried through.
+    enroute = sorted([f for f in flights
+                      if ("En Route" in f["status"] or f.get("departedAt"))
+                      and not f.get("landedAt")],
+                     key=lambda f: f["est"] or "")[:15]
+    for f in enroute:
+        out = subprocess.run([CLI, "position", f["id"]],
+                             capture_output=True, text=True, timeout=60)
+        if "429" in (out.stdout + out.stderr):
+            print("position rate-limited; keeping gathered positions")
+            break
+        try:
+            lp = (json.loads(out.stdout).get("body") or {}).get("last_position") or {}
+        except Exception:
+            lp = {}
+        fix = parse(lp.get("timestamp"))
+        if lp.get("latitude") is not None and fix and \
+                (datetime.datetime.now(UTC) - fix).total_seconds() <= 1800:
+            f["pos"] = dict(lat=lp["latitude"], lon=lp["longitude"],
+                            alt=(lp.get("altitude") or 0) * 100 or None,
+                            speed=lp.get("groundspeed"), heading=lp.get("heading"),
+                            fixAt=lp["timestamp"], source="FlightAware")
+        time.sleep(1)
+    if len(flights) < 50:
+        raise SystemExit(f"refusing to overwrite board: only {len(flights)} T4 flights")
+    weather = None
+    try:
+        out = subprocess.run([CLI, "airport-weather", "WSSS"],
+                             capture_output=True, text=True, timeout=60)
+        obs = ((json.loads(out.stdout).get("body") or {}).get("observations") or [{}])[0]
+        out = subprocess.run([CLI, "airport-delays", "WSSS"],
+                             capture_output=True, text=True, timeout=60)
+        delays = json.loads(out.stdout).get("body") or {}
+        if obs.get("time"):
+            weather = dict(conditions=obs.get("cloud_friendly") or obs.get("conditions"),
+                           tempC=obs.get("temp_air"), wind=obs.get("wind_friendly"),
+                           windKt=obs.get("wind_speed"), windDir=obs.get("wind_direction"),
+                           visibilityM=obs.get("visibility"), observedAt=obs.get("time"),
+                           raw=obs.get("raw_data"), source="FlightAware airport weather",
+                           delayCategory=delays.get("category"),
+                           delayColor=delays.get("color"),
+                           delayReasons=delays.get("reasons") or [])
+    except Exception as e:
+        print("weather unavailable:", e)
+    doc = dict(weather=weather, generatedAt=datetime.datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+               source="FlightAware via TOUCHDOWN T4",
+               coverage=dict(today=sorted(days)[0], tomorrow=sorted(days)[1],
+                             arrivalsComplete=arr_ok, scheduledComplete=sch_ok),
+               flights=flights)
+    (ROOT / "data.json").write_text(json.dumps(doc, separators=(",", ":")))
+    enroute = [f["flight"] for f in flights if "En Route" in f["status"]]
+    print(f"board {len(flights)} T4 flights {sorted(days)} complete arr={arr_ok} sch={sch_ok}")
+    print("enroute", len(enroute), enroute)
+
+
+if __name__ == "__main__":
+    main()
