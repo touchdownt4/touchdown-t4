@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T15:02:29.225204+00:00",
+ "generatedAt": "2026-12-29T15:50:41.677097+00:00",
  "source": "Multi-source ADS-B matched to Terminal 4 arrivals",
  "sourcesOk": [
   "adsb.lol point",
@@ -11,55 +11,22 @@
   "airplanes.live: HTTP Error 403: Forbidden"
  ],
  "boardGeneratedAt": "2026-12-29T11:23:44.941727Z",
- "boardAgeMin": 219,
+ "boardAgeMin": 267,
  "center": [
   1.3644,
   103.9915
  ],
  "radiusNm": 250,
- "enrouteTotal": 3,
- "count": 2,
- "positions": [
-  {
-   "flight": "7C2641",
-   "callsign": "JJA2641",
-   "gate": "G9",
-   "eta": "2026-12-29T15:05:00Z",
-   "sched": "2026-12-29T15:25:00Z",
-   "origin": "Busan",
-   "originCode": "PUS",
-   "status": "En Route / On Time",
-   "lat": 1.26384,
-   "lon": 103.957571,
-   "alt": 1300,
-   "speed": 138.0,
-   "heading": 23.04,
-   "seen": 2.53,
-   "hex": "71c524",
-   "reg": "HL8524",
-   "source": "adsb.lol"
-  },
+ "enrouteTotal": 2,
+ "count": 0,
+ "positions": [],
+ "unmatched": [
   {
    "flight": "7C2623",
-   "callsign": "JJA2623",
-   "gate": "G11",
    "eta": "2026-12-29T15:40:00Z",
-   "sched": "2026-12-29T16:10:00Z",
-   "origin": "Seoul (Incheon)",
-   "originCode": "ICN",
    "status": "En Route / On Time",
-   "lat": 3.335607,
-   "lon": 104.991602,
-   "alt": 35000,
-   "speed": 475.9,
-   "heading": 242.47,
-   "seen": 24.933,
-   "hex": "71c765",
-   "reg": "HL8765",
-   "source": "adsb.lol"
-  }
- ],
- "unmatched": [
+   "reason": "ETA already passed (15:40Z) \u2014 likely landed; board snapshot 267m old, status not yet updated"
+  },
   {
    "flight": "KE645",
    "eta": "2026-12-29T15:58:00Z",
