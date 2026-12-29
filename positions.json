@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T13:16:01.146271+00:00",
+ "generatedAt": "2026-12-29T14:14:16.797720+00:00",
  "source": "Multi-source ADS-B matched to Terminal 4 arrivals",
  "sourcesOk": [
   "adsb.lol point",
@@ -11,39 +11,27 @@
   "airplanes.live: HTTP Error 403: Forbidden"
  ],
  "boardGeneratedAt": "2026-12-29T11:23:44.941727Z",
- "boardAgeMin": 112,
+ "boardAgeMin": 170,
  "center": [
   1.3644,
   103.9915
  ],
  "radiusNm": 250,
- "enrouteTotal": 7,
+ "enrouteTotal": 5,
  "count": 0,
  "positions": [],
  "unmatched": [
   {
-   "flight": "ID7159",
-   "eta": "2026-12-29T12:31:00Z",
-   "status": "En Route / On Time",
-   "reason": "ETA already passed (12:31Z) \u2014 likely landed; board snapshot 112m old, status not yet updated"
-  },
-  {
-   "flight": "SL104",
-   "eta": "2026-12-29T12:31:00Z",
-   "status": "En Route / On Time",
-   "reason": "ETA already passed (12:31Z) \u2014 likely landed; board snapshot 112m old, status not yet updated"
-  },
-  {
    "flight": "KE641",
    "eta": "2026-12-29T13:55:00Z",
    "status": "En Route / On Time",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 1 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "reason": "ETA already passed (13:55Z) \u2014 likely landed; board snapshot 170m old, status not yet updated"
   },
   {
    "flight": "HO1605",
    "eta": "2026-12-29T14:04:00Z",
    "status": "En Route / On Time",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 1 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "reason": "ETA already passed (14:04Z) \u2014 likely landed; board snapshot 170m old, status not yet updated"
   },
   {
    "flight": "7C2641",
