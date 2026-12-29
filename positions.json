@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T12:13:20.327385+00:00",
+ "generatedAt": "2026-12-29T13:16:01.146271+00:00",
  "source": "Multi-source ADS-B matched to Terminal 4 arrivals",
  "sourcesOk": [
   "adsb.lol point",
@@ -8,161 +8,60 @@
   "adsb.fi callsign"
  ],
  "sourcesFailed": [
-  "airplanes.live: HTTP Error 403: Forbidden",
-  "adsb.lol callsign MGL5737: HTTP Error 429: Too Many Requests",
-  "adsb.lol callsign TNU141: HTTP Error 429: Too Many Requests",
-  "adsb.lol callsign VJC983: HTTP Error 429: Too Many Requests",
-  "adsb.lol callsign WJA6033: HTTP Error 429: Too Many Requests",
-  "adsb.lol callsign WLC4973: HTTP Error 429: Too Many Requests",
-  "adsb.lol callsign WLC4983: HTTP Error 429: Too Many Requests"
+  "airplanes.live: HTTP Error 403: Forbidden"
  ],
  "boardGeneratedAt": "2026-12-29T11:23:44.941727Z",
- "boardAgeMin": 49,
+ "boardAgeMin": 112,
  "center": [
   1.3644,
   103.9915
  ],
  "radiusNm": 250,
- "enrouteTotal": 14,
- "count": 4,
- "positions": [
+ "enrouteTotal": 7,
+ "count": 0,
+ "positions": [],
+ "unmatched": [
   {
    "flight": "ID7159",
-   "callsign": "BTK7159",
-   "gate": "G12",
    "eta": "2026-12-29T12:31:00Z",
-   "sched": "2026-12-29T12:30:00Z",
-   "origin": "Jakarta",
-   "originCode": "CGK",
    "status": "En Route / On Time",
-   "lat": 1.328601,
-   "lon": 103.968832,
-   "alt": 500,
-   "speed": 135.8,
-   "heading": 22.98,
-   "seen": 3.27,
-   "hex": "8a093b",
-   "reg": "PK-BKM",
-   "source": "adsb.lol"
+   "reason": "ETA already passed (12:31Z) \u2014 likely landed; board snapshot 112m old, status not yet updated"
   },
   {
    "flight": "SL104",
-   "callsign": "TLM104",
-   "gate": "G6",
    "eta": "2026-12-29T12:31:00Z",
-   "sched": "2026-12-29T12:40:00Z",
-   "origin": "Bangkok",
-   "originCode": "DMK",
    "status": "En Route / On Time",
-   "lat": 1.334061,
-   "lon": 104.077909,
-   "alt": 8625,
-   "speed": 268.4,
-   "heading": 203.03,
-   "seen": 4.003,
-   "hex": "8830f7",
-   "reg": "HS-LGW",
-   "source": "adsb.lol"
-  },
-  {
-   "flight": "7C2623",
-   "callsign": "JJA2623",
-   "gate": "G11",
-   "eta": "2026-12-29T15:40:00Z",
-   "sched": "2026-12-29T16:10:00Z",
-   "origin": "Seoul (Incheon)",
-   "originCode": "ICN",
-   "status": "En Route / On Time",
-   "lat": 20.0034,
-   "lon": 118.8133,
-   "alt": 35000,
-   "speed": 433.5,
-   "heading": 225.09,
-   "seen": 10.5,
-   "hex": "71c765",
-   "reg": null,
-   "source": "OpenSky"
-  },
-  {
-   "flight": "KE645",
-   "callsign": "KAL645",
-   "gate": "G20",
-   "eta": "2026-12-29T15:58:00Z",
-   "sched": "2026-12-29T16:15:00Z",
-   "origin": "Seoul (Incheon)",
-   "originCode": "ICN",
-   "status": "En Route / On Time",
-   "lat": 21.8456,
-   "lon": 120.6124,
-   "alt": 35000,
-   "speed": 471.2,
-   "heading": 219.23,
-   "seen": 10.5,
-   "hex": "71c347",
-   "reg": null,
-   "source": "OpenSky"
-  }
- ],
- "unmatched": [
-  {
-   "flight": "VJ973",
-   "eta": "2026-12-29T12:02:00Z",
-   "status": "En Route / Delayed",
-   "reason": "ETA already passed (12:02Z) \u2014 likely landed; board snapshot 49m old, status not yet updated"
-  },
-  {
-   "flight": "VJ983",
-   "eta": "2026-12-29T12:08:57Z",
-   "status": "En Route / Delayed",
-   "reason": "ETA already passed (12:08Z) \u2014 likely landed; board snapshot 49m old, status not yet updated"
-  },
-  {
-   "flight": "AK719",
-   "eta": "2026-12-29T11:40:00Z",
-   "status": "En Route / On Time",
-   "reason": "ETA already passed (11:40Z) \u2014 likely landed; board snapshot 49m old, status not yet updated"
-  },
-  {
-   "flight": "CX657",
-   "eta": "2026-12-29T12:09:00Z",
-   "status": "En Route / On Time",
-   "reason": "ETA already passed (12:09Z) \u2014 likely landed; board snapshot 49m old, status not yet updated"
-  },
-  {
-   "flight": "FD351",
-   "eta": "2026-12-29T12:10:00Z",
-   "status": "En Route / Delayed",
-   "reason": "ETA already passed (12:10Z) \u2014 likely landed; board snapshot 49m old, status not yet updated"
-  },
-  {
-   "flight": "8B141",
-   "eta": "2026-12-29T12:11:00Z",
-   "status": "En Route / On Time",
-   "reason": "ETA already passed (12:11Z) \u2014 likely landed; board snapshot 49m old, status not yet updated"
-  },
-  {
-   "flight": "KE643",
-   "eta": "2026-12-29T11:55:00Z",
-   "status": "En Route / On Time",
-   "reason": "ETA already passed (11:55Z) \u2014 likely landed; board snapshot 49m old, status not yet updated"
+   "reason": "ETA already passed (12:31Z) \u2014 likely landed; board snapshot 112m old, status not yet updated"
   },
   {
    "flight": "KE641",
    "eta": "2026-12-29T13:55:00Z",
    "status": "En Route / On Time",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 7 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 1 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
   },
   {
    "flight": "HO1605",
    "eta": "2026-12-29T14:04:00Z",
    "status": "En Route / On Time",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 7 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 1 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
   },
   {
    "flight": "7C2641",
    "eta": "2026-12-29T15:05:00Z",
    "status": "En Route / On Time",
-   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 7 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 1 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+  },
+  {
+   "flight": "7C2623",
+   "eta": "2026-12-29T15:40:00Z",
+   "status": "En Route / On Time",
+   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 1 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
+  },
+  {
+   "flight": "KE645",
+   "eta": "2026-12-29T15:58:00Z",
+   "status": "En Route / On Time",
+   "reason": "No ADS-B fix in responding sources \u2014 outside free receiver coverage / callsign not broadcast yet; 1 source check(s) failed (see sourcesFailed), so coverage is not proven absent"
   }
  ]
 }
