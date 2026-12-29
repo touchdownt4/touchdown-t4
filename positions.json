@@ -1,31 +1,22 @@
 {
- "generatedAt": "2026-12-29T16:34:41.540000+00:00",
+ "generatedAt": "2026-12-29T17:26:08.544293+00:00",
  "source": "Multi-source ADS-B matched to Terminal 4 arrivals",
  "sourcesOk": [
   "adsb.lol point",
-  "OpenSky",
-  "adsb.lol callsign",
-  "adsb.fi callsign"
+  "OpenSky"
  ],
  "sourcesFailed": [
   "airplanes.live: HTTP Error 403: Forbidden"
  ],
  "boardGeneratedAt": "2026-12-29T11:23:44.941727Z",
- "boardAgeMin": 311,
+ "boardAgeMin": 362,
  "center": [
   1.3644,
   103.9915
  ],
  "radiusNm": 250,
- "enrouteTotal": 1,
+ "enrouteTotal": 0,
  "count": 0,
  "positions": [],
- "unmatched": [
-  {
-   "flight": "KE645",
-   "eta": "2026-12-29T15:58:00Z",
-   "status": "En Route / On Time",
-   "reason": "ETA already passed (15:58Z) \u2014 likely landed; board snapshot 311m old, status not yet updated"
-  }
- ]
+ "unmatched": []
 }
