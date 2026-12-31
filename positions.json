@@ -1,15 +1,15 @@
 {
- "generatedAt": "2026-12-31T14:23:42.462466+00:00",
+ "generatedAt": "2026-12-31T15:14:31.596059+00:00",
  "source": "Multi-source ADS-B matched to Terminal 4 arrivals",
  "sourcesOk": [
-  "adsb.lol point",
   "OpenSky"
  ],
  "sourcesFailed": [
+  "adsb.lol point: HTTP Error 429: Too Many Requests",
   "airplanes.live: HTTP Error 403: Forbidden"
  ],
  "boardGeneratedAt": "2026-12-29T11:23:44.941727Z",
- "boardAgeMin": 3060,
+ "boardAgeMin": 3111,
  "center": [
   1.3644,
   103.9915
