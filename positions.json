@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-31T22:55:59.517016+00:00",
+ "generatedAt": "2026-12-31T23:28:00.389126+00:00",
  "source": "Multi-source ADS-B matched to Terminal 4 arrivals",
  "sourcesOk": [
   "adsb.lol point",
@@ -9,7 +9,7 @@
   "airplanes.live: HTTP Error 403: Forbidden"
  ],
  "boardGeneratedAt": "2026-12-29T11:23:44.941727Z",
- "boardAgeMin": 3572,
+ "boardAgeMin": 3604,
  "center": [
   1.3644,
   103.9915
